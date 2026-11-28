@@ -8,6 +8,14 @@ import CourseCard from "../components/CourseCard";
 import CourseProgress from "../components/CourseProgress";
 import ContactPage from "./Contact";
 import StudySchedule from "./StudySchedule";
+import StudyInsights from "../components/StudyInsights";
+import {
+  formatDurationShort,
+  getStudyAnalytics,
+  setDailyGoalMinutes,
+} from "../utils/analytics";
+
+const DASHBOARD_COURSES = ["Mathematics", "Physics", "PPS", "BEE"];
 
 /**
  * Dashboard main component rendering application views and navigation layout.
@@ -23,6 +31,12 @@ function Dashboard({ setUser, darkMode, setDarkMode }) {
   const [activeCourse, setActiveCourse] = useState(null);
 
   const user = JSON.parse(localStorage.getItem("user"));
+  const analytics = getStudyAnalytics(DASHBOARD_COURSES);
+
+  const handleGoalChange = (minutes) => {
+    setDailyGoalMinutes(minutes);
+    forceUpdate((n) => n + 1);
+  };
 
   const getCourseProgress = (courseName, totalLessons) => {
     const data = JSON.parse(
@@ -83,20 +97,22 @@ function Dashboard({ setUser, darkMode, setDarkMode }) {
 
             <div className="cards">
               <div className="card">
-                <h2>07h</h2>
-                <span>Study</span>
+                <h2>{formatDurationShort(analytics.totalStudySeconds)}</h2>
+                <span>Study ({formatDurationShort(analytics.todayStudySeconds)} today)</span>
               </div>
 
               <div className="card">
-                <h2>75%</h2>
-                <span>Progress</span>
+                <h2>{analytics.avgCourseProgress}%</h2>
+                <span>Course Progress</span>
               </div>
 
               <div className="card">
-                <h2>10 / 15</h2>
-                <span>Mocks</span>
+                <h2>{analytics.completedTasks} / {analytics.totalTasks}</h2>
+                <span>Tasks Completed</span>
               </div>
             </div>
+
+            <StudyInsights analytics={analytics} onGoalChange={handleGoalChange} />
 
             <h2>My Courses</h2>
 
