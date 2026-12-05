@@ -18,7 +18,8 @@ This project showcases component-based architecture, efficient state management,
 
 * 🔐 **Authentication**: Functional Sign Up & Login system.
 * 📊 **Course Tracking**: Visualize academic progress with dynamic progress bars.
-* ⏱️ **Study Time Tracker**: Integrated Start/Stop/Reset timer for deep work sessions.
+* ⏱️ **Study Time Tracker & Pomodoro Mode**: Integrated Stopwatch and 25-minute Pomodoro Focus Timer with session subject tagging, reload-safe timing, and session management (delete/clear).
+* 🌗 **Dark & Light Mode**: Persistent theme toggle across authentication and dashboard views.
 * ⚡ **Harry Potter–Themed To-Do Board**: Manage tasks with a touch of magic.
 * 📅 **Study Schedule**: Plan your daily study timetable with subject tags, custom time slots, day-by-day schedule views, and completion tracking.
 * 📅 **Leave Tracker**: Log absences with a calendar view and visual donut charts.
@@ -65,8 +66,8 @@ Follow these steps to get a local copy up and running:
 
 ## 1️⃣ Clone the repository
 ```bash
-git clone [https://github.com/your-username/desk-buddy.git](https://github.com/your-username/desk-buddy.git)
-cd desk-buddy
+git clone https://github.com/sabeenaviklar/deskBuddy.git
+cd deskBuddy
 ```
 ## 2️⃣ Install Dependencies
 ```bash

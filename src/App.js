@@ -4,11 +4,18 @@ import Signup from "./pages/Signup";
 import Dashboard from "./pages/Dashboard";
 import "./App.css";
 
+function safeReadUser() {
+  try {
+    return JSON.parse(localStorage.getItem("user"));
+  } catch {
+    localStorage.removeItem("user");
+    return null;
+  }
+}
+
 function App() {
   const [page, setPage] = useState("login");
-  const [user, setUser] = useState(
-    JSON.parse(localStorage.getItem("user"))
-  );
+  const [user, setUser] = useState(safeReadUser);
 
   const [darkMode, setDarkMode] = useState(
     localStorage.getItem("theme") === "dark"
