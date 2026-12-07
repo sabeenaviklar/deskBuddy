@@ -1,4 +1,5 @@
-function Topbar({ user, darkMode, setDarkMode }) {
+
+function Topbar({ user, theme, setTheme }) {
   return (
     <div className="topbar">
       <input
@@ -7,15 +8,19 @@ function Topbar({ user, darkMode, setDarkMode }) {
         aria-label="Search"
       />
 
-      <button
-        type="button"
-        className="theme-toggle"
-        onClick={() => setDarkMode((current) => !current)}
-        aria-pressed={darkMode}
-        aria-label={`Switch to ${darkMode ? "light" : "dark"} mode`}
-      >
-        {darkMode ? "☀️ Light Mode" : "🌙 Dark Mode"}
-      </button>
+      <div className="theme-controls">
+        <select
+          className="theme-select"
+          value={theme}
+          onChange={(event) => setTheme(event.target.value)}
+          aria-label="Choose application theme"
+        >
+          <option value="beige">🤎 Beige</option>
+          <option value="lavender">💜 Lavender</option>
+          <option value="pink">🌸 Rose Pink</option>
+          <option value="dark">🌙 Dark Mode</option>
+        </select>
+      </div>
     </div>
   );
 }

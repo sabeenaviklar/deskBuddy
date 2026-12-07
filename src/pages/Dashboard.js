@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
@@ -9,15 +10,13 @@ import CourseProgress from "../components/CourseProgress";
 import ContactPage from "./Contact";
 import StudySchedule from "./StudySchedule";
 
-/**
- * Dashboard main component rendering application views and navigation layout.
- * @param {Object} props - Component properties.
- * @param {Function} props.setUser - Callback function to set user session.
- * @param {boolean} props.darkMode - Flag indicating if dark theme is active.
- * @param {Function} props.setDarkMode - Callback function to toggle dark theme.
- * @returns {JSX.Element} The rendered Dashboard component.
- */
-function Dashboard({ setUser, darkMode, setDarkMode }) {
+function Dashboard({
+  setUser,
+  darkMode,
+  setDarkMode,
+  theme,
+  setTheme
+}) {
   const [view, setView] = useState("dashboard");
   const [, forceUpdate] = useState(0);
   const [activeCourse, setActiveCourse] = useState(null);
@@ -55,25 +54,24 @@ function Dashboard({ setUser, darkMode, setDarkMode }) {
       />
 
       <main className="main">
-        {/* ✅ Pass darkMode props to Topbar */}
         <Topbar
           user={user}
           darkMode={darkMode}
           setDarkMode={setDarkMode}
+          theme={theme}
+          setTheme={setTheme}
         />
 
-        {/* ================= COURSE PROGRESS PAGE ================= */}
         {activeCourse && (
           <CourseProgress
             course={activeCourse}
             goBack={() => {
               setActiveCourse(null);
-              forceUpdate(n => n + 1);
+              forceUpdate((n) => n + 1);
             }}
           />
         )}
 
-        {/* ================= DASHBOARD HOME ================= */}
         {!activeCourse && view === "dashboard" && (
           <>
             <div className="welcome">
@@ -132,7 +130,6 @@ function Dashboard({ setUser, darkMode, setDarkMode }) {
           </>
         )}
 
-        {/* ================= OTHER VIEWS ================= */}
         {!activeCourse && view === "schedule" && <StudySchedule />}
         {!activeCourse && view === "time" && <TimeTracker />}
         {!activeCourse && view === "todo" && <TodoBoard />}

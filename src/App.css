@@ -1894,3 +1894,130 @@ body.dark .schedule-delete-btn:hover {
   }
 
 }
+
+/* ==========================================
+   DESKBUDDY - PASTEL THEMES
+========================================== */
+
+body[data-theme="lavender"] {
+  --bg-main: #EDE7F6;
+  --bg-content: #F5F0FA;
+  --bg-card: #FFFFFF;
+  --text-main: #352B45;
+  --text-muted: #786C87;
+  --primary: #9575CD;
+  --primary-light: #B39DDB;
+  --sidebar-bg: #6A5495;
+}
+
+body[data-theme="pink"] {
+  --bg-main: #FCE4EC;
+  --bg-content: #FFF1F5;
+  --bg-card: #FFFFFF;
+  --text-main: #49313A;
+  --text-muted: #896D79;
+  --primary: #D47A9B;
+  --primary-light: #E8A6BE;
+  --sidebar-bg: #A95779;
+}
+
+body[data-theme="beige"] {
+  --bg-main: #EBD5AB;
+  --bg-content: #F2E6CE;
+  --bg-card: #FFFFFF;
+  --text-main: #1F2937;
+  --text-muted: #6B7280;
+  --primary: #296374;
+  --primary-light: #629FAD;
+  --sidebar-bg: #0C2C55;
+}
+
+/* Theme selector */
+
+.theme-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.theme-select {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--text-muted);
+  background: var(--bg-card);
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.theme-select:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .theme-controls {
+    flex-wrap: wrap;
+  }
+}
+
+/* ==========================================
+   DESKBUDDY - STUDY WALLPAPER
+========================================== */
+
+body[data-theme] {
+  background-image: url("./assets/study-background.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-color: var(--bg-main);
+}
+
+body[data-theme="beige"],
+body[data-theme="lavender"],
+body[data-theme="pink"] {
+  background-image:
+    linear-gradient(
+      rgba(255, 255, 255, 0.42),
+      rgba(255, 255, 255, 0.42)
+    ),
+    url("./assets/study-background.png");
+}
+
+body[data-theme="dark"] {
+  background-image:
+    linear-gradient(
+      rgba(10, 15, 30, 0.72),
+      rgba(10, 15, 30, 0.72)
+    ),
+    url("./assets/study-background.png");
+}
+
+.layout {
+  background: transparent;
+}
+
+.main {
+  background: rgba(255, 255, 255, 0.48);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+body.dark .main {
+  background: rgba(17, 24, 39, 0.78) !important;
+}
+
+@media (max-width: 768px) {
+  body[data-theme] {
+    background-attachment: scroll;
+  }
+
+  .main {
+    padding: 16px;
+  }
+}
