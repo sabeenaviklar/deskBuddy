@@ -64,6 +64,16 @@ function TimeTracker() {
     }, 1000);
   };
 
+  // Date Helper to get local date in YYYY-MM-DD format for session storage
+
+  const getLocalDate = (date = new Date()) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
+
   const stop = () => {
     clearInterval(timerRef.current);
     timerRef.current = null;
@@ -82,10 +92,13 @@ function TimeTracker() {
       const newSession = {
         id: Date.now(),
         duration,
+        date: getLocalDate(end),  // Store session date in YYYY-MM-DD format in each new session object
+
         start: startTime.toLocaleTimeString([], {
           hour: "2-digit",
           minute: "2-digit",
         }),
+
         end: end.toLocaleTimeString([], {
           hour: "2-digit",
           minute: "2-digit",
@@ -106,7 +119,13 @@ function TimeTracker() {
 
   /* ================= DAILY TOTAL ================= */
 
-  const totalToday = sessions.reduce((acc, s) => acc + s.duration, 0);
+  const today = getLocalDate();   // Get today's date in YYYY-MM-DD format for filtering sessions
+
+  const todaysSessions = sessions.filter(
+    (session) => session.date === today
+  );
+
+  const totalToday = todaysSessions.reduce((acc, s) => acc + s.duration, 0);
 
   /* ================= CLOCK ANGLES ================= */
   const secondAngle = (seconds % 60) * 6;
@@ -173,12 +192,12 @@ function TimeTracker() {
           Total Today: <strong>{formatTime(totalToday)}</strong>
         </div>
 
-        {sessions.length === 0 ? (
+        {todaysSessions.length === 0 ? (
           <p className="empty">
             Start tracking to record your first session 🚀
           </p>
         ) : (
-          sessions.map((s) => (
+          todaysSessions.map((s) => (
             <div key={s.id} className="session-item">
               ⏱ {s.start} — {s.end}
               <span>{formatTime(s.duration)}</span>
