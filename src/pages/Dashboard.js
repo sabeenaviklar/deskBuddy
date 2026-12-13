@@ -8,6 +8,10 @@ import CourseCard from "../components/CourseCard";
 import CourseProgress from "../components/CourseProgress";
 import ContactPage from "./Contact";
 import StudySchedule from "./StudySchedule";
+import {
+  readStoredObject,
+  removeStoredItem,
+} from "../utils/storage";
 
 /**
  * Dashboard main component rendering application views and navigation layout.
@@ -22,12 +26,10 @@ function Dashboard({ setUser, darkMode, setDarkMode }) {
   const [, forceUpdate] = useState(0);
   const [activeCourse, setActiveCourse] = useState(null);
 
-  const user = JSON.parse(localStorage.getItem("user"));
+  const user = readStoredObject("user");
 
   const getCourseProgress = (courseName, totalLessons) => {
-    const data = JSON.parse(
-      localStorage.getItem(`course_${courseName}_summary`)
-    );
+    const data = readStoredObject(`course_${courseName}_summary`);
 
     return {
       completed: data?.completedLessons || 0,
@@ -49,7 +51,7 @@ function Dashboard({ setUser, darkMode, setDarkMode }) {
           setActiveCourse(null);
         }}
         logout={() => {
-          localStorage.removeItem("user");
+          removeStoredItem("user");
           setUser(null);
         }}
       />
