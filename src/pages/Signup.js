@@ -1,6 +1,6 @@
 //pages/Signup.js
-import signImg from "./login.png"; 
-
+import signImg from "./login.png";
+import { writeStoredJson } from "../utils/storage";
 function Signup({ setPage, darkMode, setDarkMode }) {
     const handleSignup = () => {
       const name = document.getElementById("name").value;
@@ -12,11 +12,13 @@ function Signup({ setPage, darkMode, setDarkMode }) {
         return;
       }
   
-      localStorage.setItem(
-        "user",
-        JSON.stringify({ name, username, password })
-      );
-  
+      const saved = writeStoredJson("user", { name, username, password });
+
+      if (!saved) {
+        alert("Could not save your account. Storage is full or unavailable in this browser.");
+        return;
+      }
+
       alert("Account created successfully!");
       setPage("login");
     };

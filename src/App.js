@@ -3,24 +3,27 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Dashboard from "./pages/Dashboard";
 import "./App.css";
+import {
+  readStoredObject,
+  readStoredText,
+  writeStoredText,
+} from "./utils/storage";
 
 function App() {
   const [page, setPage] = useState("login");
-  const [user, setUser] = useState(
-    JSON.parse(localStorage.getItem("user"))
-  );
+  const [user, setUser] = useState(() => readStoredObject("user"));
 
   const [darkMode, setDarkMode] = useState(
-    localStorage.getItem("theme") === "dark"
+    () => readStoredText("theme") === "dark"
   );
 
   useEffect(() => {
     if (darkMode) {
       document.body.classList.add("dark");
-      localStorage.setItem("theme", "dark");
+      writeStoredText("theme", "dark");
     } else {
       document.body.classList.remove("dark");
-      localStorage.setItem("theme", "light");
+      writeStoredText("theme", "light");
     }
   }, [darkMode]);
 

@@ -97,6 +97,7 @@
 
 
 import { useState, useEffect } from "react";
+import { readStoredArray, writeStoredJson } from "../utils/storage";
 
 const houses = ["Gryffindor", "Slytherin", "Ravenclaw", "Hufflepuff"];
 
@@ -108,13 +109,15 @@ const houseColors = {
 };
 
 function TodoBoard() {
-  const [tasks, setTasks] = useState(
-    JSON.parse(localStorage.getItem("hp_tasks")) || []
+  const [tasks, setTasks] = useState(() =>
+    readStoredArray("hp_tasks").filter(
+      (task) => task && typeof task === "object" && typeof task.text === "string"
+    )
   );
   const [text, setText] = useState("");
 
   useEffect(() => {
-    localStorage.setItem("hp_tasks", JSON.stringify(tasks));
+    writeStoredJson("hp_tasks", tasks);
   }, [tasks]);
 
   const addTask = () => {
