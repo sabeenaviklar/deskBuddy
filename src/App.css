@@ -1894,3 +1894,332 @@ body.dark .schedule-delete-btn:hover {
   }
 
 }
+
+/* =================================
+   LEAVE TRACKER - FIXED UI
+================================= */
+
+.panel {
+  position: relative;
+  min-height: 100%;
+  color: var(--text-main);
+}
+
+/* Working Days Input */
+
+.leave-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.leave-input label {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.leave-input input {
+  width: 100px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: var(--bg-content);
+  color: var(--text-main);
+}
+
+/* Donut Chart */
+
+.donut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 20px auto;
+}
+
+.donut svg {
+  width: 160px;
+  height: 160px;
+  overflow: visible;
+}
+
+.donut svg text {
+  fill: var(--text-main);
+}
+
+.donut p {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Leave Count */
+
+.leave-count {
+  color: var(--text-main);
+  margin: 20px 0;
+  font-size: 15px;
+}
+
+/* Calendar */
+
+.calendar-wrapper {
+  width: 100%;
+  margin-top: 24px;
+  padding: 24px;
+  background: var(--bg-content);
+  border: 1px solid rgba(128, 128, 128, 0.15);
+  border-radius: 16px;
+}
+
+/* Calendar Header */
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.calendar-header h4 {
+  margin: 0;
+  text-align: center;
+  font-size: 19px;
+  color: var(--text-main);
+}
+
+.calendar-header button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 10px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.calendar-header button:hover {
+  background: var(--primary-light);
+}
+
+/* Calendar Grid */
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+/* Weekday Labels */
+
+.calendar-grid .day-label {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 0;
+  color: var(--text-muted);
+}
+
+/* Date Cells */
+
+.calendar-grid .day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 4px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.calendar-grid .day:hover {
+  background: var(--primary);
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* Leave Date */
+
+.calendar-grid .day.leave {
+  background: #ef4444;
+  color: white;
+}
+
+/* Modal Overlay */
+
+.leave-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+/* Modal Card */
+
+.leave-modal-content {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+
+  background: var(--bg-card);
+  color: var(--text-main);
+
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+
+  animation: leaveModalIn 0.2s ease;
+}
+
+.leave-modal-content h3 {
+  margin: 0 0 10px;
+  font-size: 22px;
+}
+
+.modal-date {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.leave-modal-content label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.leave-modal-content input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 20px;
+
+  border: 1px solid var(--text-muted);
+  border-radius: 9px;
+
+  background: var(--bg-content);
+  color: var(--text-main);
+}
+
+/* Modal Buttons */
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.modal-actions button {
+  padding: 10px 16px;
+  border-radius: 9px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.modal-actions button:first-child {
+  background: var(--primary);
+  color: white;
+}
+
+.modal-actions button:first-child:hover {
+  background: var(--primary-light);
+}
+
+.modal-actions .cancel-btn {
+  background: var(--bg-content);
+  color: var(--text-main);
+}
+
+.modal-actions .cancel-btn:hover {
+  background: var(--text-muted);
+  color: white;
+}
+
+/* Animation */
+
+@keyframes leaveModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .panel {
+    padding: 18px;
+  }
+
+  .calendar-wrapper {
+    padding: 12px;
+  }
+
+  .calendar-grid {
+    gap: 5px;
+  }
+
+  .calendar-grid .day {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .calendar-grid .day-label {
+    font-size: 11px;
+  }
+
+  .calendar-header h4 {
+    font-size: 16px;
+  }
+
+  .leave-modal-content {
+    padding: 22px;
+  }
+}
+
+/* Leave Date Marker */
+
+.calendar-grid .day {
+  position: relative;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.calendar-grid .day.leave {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid #ef4444;
+}
+
+.calendar-grid .day.leave:hover {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--text-main);
+}
+
+.leave-marker {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ef4444;
+  display: block;
+}

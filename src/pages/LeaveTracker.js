@@ -1,4 +1,3 @@
-
 //pages/LeaveTracker.js
 // import { useState } from "react";
 
@@ -111,17 +110,17 @@
 //     const today = new Date();
 //     const year = today.getFullYear();
 //     const month = today.getMonth();
-  
+
 //     const daysInMonth = new Date(year, month + 1, 0).getDate();
-  
+
 //     const leaveDates = leaves.map((l) => l.date);
-  
+
 //     return (
 //       <div className="calendar">
 //         {[...Array(daysInMonth)].map((_, i) => {
 //           const date = `${year}-${month + 1}-${i + 1}`;
 //           const isLeave = leaveDates.includes(date);
-  
+
 //           return (
 //             <div
 //               key={i}
@@ -173,8 +172,7 @@
 //       </div>
 //     );
 //   }
-  
-  
+
 import { useState, useEffect } from "react";
 
 /* ======================
@@ -184,12 +182,18 @@ function LeaveTracker() {
   const today = new Date();
 
   const [workingDays, setWorkingDays] = useState(
-    Number(localStorage.getItem("workingDays")) || 200
+    Number(localStorage.getItem("workingDays")) || 200,
   );
 
-  const [leaves, setLeaves] = useState(
-    JSON.parse(localStorage.getItem("leaveData")) || []
-  );
+  const [leaves, setLeaves] = useState(() => {
+    const savedLeaves = JSON.parse(localStorage.getItem("leaveData")) || [];
+
+    // Keep only the first leave entry for each date
+    return savedLeaves.filter(
+      (leave, index, array) =>
+        array.findIndex((item) => item.date === leave.date) === index,
+    );
+  });
 
   const [month, setMonth] = useState(today.getMonth());
   const [year, setYear] = useState(today.getFullYear());
@@ -203,9 +207,26 @@ function LeaveTracker() {
   }, [leaves, workingDays]);
 
   const addLeave = () => {
-    if (!reason) return alert("Please enter reason");
+    const trimmedReason = reason.trim();
 
-    setLeaves([...leaves, { date: selectedDate, reason }]);
+    if (!trimmedReason) {
+      return alert("Please enter a reason");
+    }
+
+    const alreadyExists = leaves.some((leave) => leave.date === selectedDate);
+
+    if (alreadyExists) {
+      return alert("Leave is already marked for this date!");
+    }
+
+    setLeaves([
+      ...leaves,
+      {
+        date: selectedDate,
+        reason: trimmedReason,
+      },
+    ]);
+
     setSelectedDate(null);
     setReason("");
   };
@@ -247,19 +268,34 @@ function LeaveTracker() {
 
       {/* MODAL */}
       {selectedDate && (
-        <div className="leave-modal">
-          <h4>Add Leave</h4>
-          <p>{selectedDate}</p>
+        <div className="leave-modal" onClick={() => setSelectedDate(null)}>
+          <div
+            className="leave-modal-content"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3>Add Leave</h3>
 
-          <input
-            placeholder="Reason"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-          />
+            <p className="modal-date">{selectedDate}</p>
 
-          <div className="modal-actions">
-            <button onClick={addLeave}>Save</button>
-            <button onClick={() => setSelectedDate(null)}>Cancel</button>
+            <label>Reason for leave</label>
+
+            <input
+              type="text"
+              placeholder="Enter your reason..."
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
+
+            <div className="modal-actions">
+              <button onClick={addLeave}>Save Leave</button>
+
+              <button
+                className="cancel-btn"
+                onClick={() => setSelectedDate(null)}
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -309,24 +345,35 @@ function Calendar({ month, year, setMonth, setYear, leaves, onSelectDate }) {
       {/* DAYS */}
       <div className="calendar-grid">
         {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-          <div key={d} className="day-label">{d}</div>
+          <div key={d} className="day-label">
+            {d}
+          </div>
         ))}
 
-        {Array(firstDay).fill("").map((_, i) => (
-          <div key={`empty-${i}`} />
-        ))}
+        {Array(firstDay)
+          .fill("")
+          .map((_, i) => (
+            <div key={`empty-${i}`} />
+          ))}
 
         {[...Array(daysInMonth)].map((_, i) => {
           const dateStr = `${year}-${month + 1}-${i + 1}`;
-          const isLeave = leaveDates.includes(dateStr);
+
+          const leave = leaves.find((l) => l.date === dateStr);
 
           return (
             <div
               key={i}
-              className={`day ${isLeave ? "leave" : ""}`}
+              className={`day ${leave ? "leave" : ""}`}
               onClick={() => onSelectDate(dateStr)}
+              title={leave ? `Reason: ${leave.reason}` : ""}
+              aria-label={
+                leave ? `${dateStr}, Leave: ${leave.reason}` : dateStr
+              }
             >
-              {i + 1}
+              <span>{i + 1}</span>
+
+              {leave && <span className="leave-marker"></span>}
             </div>
           );
         })}
@@ -377,4 +424,3 @@ function DonutChart({ percent }) {
     </div>
   );
 }
-
