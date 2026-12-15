@@ -12,11 +12,22 @@ function TimeTracker() {
     return "Good Evening";
   };
 
+  /* ================= DATE HELPER ================= */
+  const getLocalDate = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
+
+  const today = getLocalDate(new Date());
+
   /* ================= STATE ================= */
   const [seconds, setSeconds] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [sessions, setSessions] = useState(
-    JSON.parse(localStorage.getItem("sessions")) || []
+    JSON.parse(localStorage.getItem("sessions")) || [],
   );
 
   const timerRef = useRef(null);
@@ -24,13 +35,28 @@ function TimeTracker() {
 
   /* ================= LOAD SAVED TIMER ================= */
   useEffect(() => {
-    const savedStart = localStorage.getItem("runningStart");
+    const savedStart = Number(localStorage.getItem("runningStart"));
 
-    if (savedStart) {
-      const diff = Math.floor((Date.now() - Number(savedStart)) / 1000);
-      setSeconds(diff);
-      start(); // auto resume
+    if (savedStart > 0 && Number.isFinite(savedStart)) {
+      startTimeRef.current = savedStart;
+
+      const updateTimer = () => {
+        const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
+
+        setSeconds(elapsed);
+      };
+
+      updateTimer();
+
+      setIsRunning(true);
+
+      timerRef.current = setInterval(updateTimer, 1000);
     }
+
+    return () => {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    };
   }, []);
 
   /* ================= SAVE SESSIONS ================= */
@@ -46,27 +72,38 @@ function TimeTracker() {
 
     return `${String(h).padStart(2, "0")} : ${String(m).padStart(
       2,
-      "0"
+      "0",
     )} : ${String(s).padStart(2, "0")}`;
   };
 
   /* ================= TIMER ================= */
-
   const start = () => {
-    if (timerRef.current) return;
+  if (timerRef.current) return;
 
-    setIsRunning(true);
-    startTimeRef.current = Date.now();
-    localStorage.setItem("runningStart", startTimeRef.current);
+  setIsRunning(true);
+  setSeconds(0);
 
-    timerRef.current = setInterval(() => {
-      setSeconds((prev) => prev + 1);
-    }, 1000);
+  startTimeRef.current = Date.now();
+
+  localStorage.setItem("runningStart", startTimeRef.current);
+
+  const updateTimer = () => {
+    const elapsed = Math.floor(
+      (Date.now() - startTimeRef.current) / 1000
+    );
+
+    setSeconds(elapsed);
   };
 
+  timerRef.current = setInterval(updateTimer, 1000);
+};
+
   const stop = () => {
+    if (!timerRef.current) return;
+
     clearInterval(timerRef.current);
     timerRef.current = null;
+
     setIsRunning(false);
 
     localStorage.removeItem("runningStart");
@@ -74,13 +111,12 @@ function TimeTracker() {
     const end = new Date();
     const startTime = new Date(startTimeRef.current);
 
-    const duration = Math.floor(
-      (end.getTime() - startTime.getTime()) / 1000
-    );
+    const duration = Math.floor((end.getTime() - startTime.getTime()) / 1000);
 
     if (duration > 0) {
       const newSession = {
         id: Date.now(),
+        date: getLocalDate(startTime),
         duration,
         start: startTime.toLocaleTimeString([], {
           hour: "2-digit",
@@ -94,19 +130,29 @@ function TimeTracker() {
 
       setSessions((prev) => [newSession, ...prev]);
     }
+
+    startTimeRef.current = null;
   };
 
   const reset = () => {
     clearInterval(timerRef.current);
     timerRef.current = null;
+
     setSeconds(0);
     setIsRunning(false);
+
+    startTimeRef.current = null;
+
     localStorage.removeItem("runningStart");
   };
 
   /* ================= DAILY TOTAL ================= */
+  const todaySessions = sessions.filter((session) => session.date === today);
 
-  const totalToday = sessions.reduce((acc, s) => acc + s.duration, 0);
+  const totalToday = todaySessions.reduce(
+    (acc, session) => acc + session.duration,
+    0,
+  );
 
   /* ================= CLOCK ANGLES ================= */
   const secondAngle = (seconds % 60) * 6;
@@ -114,7 +160,6 @@ function TimeTracker() {
   const hourAngle = ((seconds / 3600) % 12) * 30;
 
   /* ================= UI ================= */
-
   return (
     <div className="tracker-container">
       {/* MAIN CARD */}
@@ -131,19 +176,44 @@ function TimeTracker() {
 
         {/* CLOCK */}
         <svg width="220" height="220" viewBox="0 0 200 200">
-          <circle cx="100" cy="100" r="90" fill="white" stroke="#296374" strokeWidth="8" />
+          <circle
+            cx="100"
+            cy="100"
+            r="90"
+            fill="white"
+            stroke="#296374"
+            strokeWidth="8"
+          />
 
-          <line x1="100" y1="100" x2="100" y2="55"
-            stroke="#296374" strokeWidth="6"
-            transform={`rotate(${hourAngle},100,100)`} />
+          <line
+            x1="100"
+            y1="100"
+            x2="100"
+            y2="55"
+            stroke="#296374"
+            strokeWidth="6"
+            transform={`rotate(${hourAngle},100,100)`}
+          />
 
-          <line x1="100" y1="100" x2="100" y2="40"
-            stroke="#629FAD" strokeWidth="4"
-            transform={`rotate(${minuteAngle},100,100)`} />
+          <line
+            x1="100"
+            y1="100"
+            x2="100"
+            y2="40"
+            stroke="#629FAD"
+            strokeWidth="4"
+            transform={`rotate(${minuteAngle},100,100)`}
+          />
 
-          <line x1="100" y1="105" x2="100" y2="30"
-            stroke="#e11d48" strokeWidth="2"
-            transform={`rotate(${secondAngle},100,100)`} />
+          <line
+            x1="100"
+            y1="105"
+            x2="100"
+            y2="30"
+            stroke="#e11d48"
+            strokeWidth="2"
+            transform={`rotate(${secondAngle},100,100)`}
+          />
         </svg>
 
         <h1 className="time-display">{formatTime(seconds)}</h1>
@@ -173,12 +243,12 @@ function TimeTracker() {
           Total Today: <strong>{formatTime(totalToday)}</strong>
         </div>
 
-        {sessions.length === 0 ? (
+        {todaySessions.length === 0 ? (
           <p className="empty">
             Start tracking to record your first session 🚀
           </p>
         ) : (
-          sessions.map((s) => (
+          todaySessions.map((s) => (
             <div key={s.id} className="session-item">
               ⏱ {s.start} — {s.end}
               <span>{formatTime(s.duration)}</span>
