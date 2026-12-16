@@ -179,6 +179,46 @@ export const generateUniqueSessionId = (existingSessions = []) => {
 };
 
 /**
+ * Converts an "HH:MM" time string to minutes since midnight.
+ * @param {string} time - Time string in "HH:MM" format.
+ * @returns {number} Minutes since midnight, or NaN for invalid input.
+ */
+const timeToMinutes = (time) => {
+  if (typeof time !== "string") return NaN;
+  const [hour, minute] = time.split(":").map(Number);
+  return hour * 60 + minute;
+};
+
+/**
+ * Checks whether two sessions on the same day overlap in time.
+ * Back-to-back sessions (one ends exactly when the other starts)
+ * do not count as overlapping.
+ * @param {{day: string, startTime: string, endTime: string}} a
+ * @param {{day: string, startTime: string, endTime: string}} b
+ * @returns {boolean} True if the sessions clash.
+ */
+export const sessionsOverlap = (a, b) => {
+  if (!a || !b || a.day !== b.day) return false;
+  const aStart = timeToMinutes(a.startTime);
+  const aEnd = timeToMinutes(a.endTime);
+  const bStart = timeToMinutes(b.startTime);
+  const bEnd = timeToMinutes(b.endTime);
+  if ([aStart, aEnd, bStart, bEnd].some(Number.isNaN)) return false;
+  return aStart < bEnd && bStart < aEnd;
+};
+
+/**
+ * Finds the first existing session that clashes with a candidate session.
+ * @param {Array} schedule - Existing sessions.
+ * @param {{day: string, startTime: string, endTime: string}} candidate
+ * @returns {object|null} The conflicting session, or null if there is none.
+ */
+export const findOverlappingSession = (schedule, candidate) => {
+  if (!Array.isArray(schedule)) return null;
+  return schedule.find((item) => sessionsOverlap(item, candidate)) || null;
+};
+
+/**
  * StudySchedule component allowing users to manage, view, and track daily study sessions.
  * @returns {JSX.Element} The rendered StudySchedule view.
  */
@@ -279,6 +319,16 @@ function StudySchedule() {
     const [endH, endM] = formData.endTime.split(":").map(Number);
     if (startH * 60 + startM >= endH * 60 + endM) {
       setFormError("End time must be later than start time.");
+      return;
+    }
+
+    const conflict = findOverlappingSession(schedule, formData);
+    if (conflict) {
+      setFormError(
+        `This overlaps with "${conflict.subject}" on ${conflict.day} ` +
+          `(${formatTime12(conflict.startTime)} – ${formatTime12(conflict.endTime)}). ` +
+          "Pick a different time slot."
+      );
       return;
     }
 

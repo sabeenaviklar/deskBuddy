@@ -6,6 +6,8 @@ import StudySchedule, {
   isValidSession,
   isValidSchedule,
   generateUniqueSessionId,
+  sessionsOverlap,
+  findOverlappingSession,
 } from "./StudySchedule";
 
 describe("StudySchedule Component", () => {
@@ -132,6 +134,11 @@ describe("StudySchedule Component", () => {
     const topicInput = screen.getByPlaceholderText(/e\.g\. Chapter 4/i);
     fireEvent.change(topicInput, { target: { value: "Organic compounds" } });
 
+    // Sunday has no default sessions, so 09:00-10:30 cannot clash
+    fireEvent.change(screen.getByLabelText(/Day of Week/i), {
+      target: { value: "Sunday" },
+    });
+
     // Submit form
     const submitBtn = screen.getByRole("button", {
       name: /Save to Schedule/i,
@@ -220,5 +227,93 @@ describe("StudySchedule Component", () => {
     expect(
       screen.getByText(/No sessions scheduled for Sunday/i)
     ).toBeInTheDocument();
+  });
+
+  test("sessionsOverlap detects same-day clashes only", () => {
+    const math = { day: "Monday", startTime: "09:00", endTime: "10:30" };
+    // Partial overlap, containment, and identical slot all clash
+    expect(
+      sessionsOverlap(math, { day: "Monday", startTime: "10:00", endTime: "11:00" })
+    ).toBe(true);
+    expect(
+      sessionsOverlap(math, { day: "Monday", startTime: "09:30", endTime: "10:00" })
+    ).toBe(true);
+    expect(sessionsOverlap(math, { ...math })).toBe(true);
+    // Back-to-back sessions are fine
+    expect(
+      sessionsOverlap(math, { day: "Monday", startTime: "10:30", endTime: "11:30" })
+    ).toBe(false);
+    expect(
+      sessionsOverlap(math, { day: "Monday", startTime: "08:00", endTime: "09:00" })
+    ).toBe(false);
+    // Same slot on a different day is fine
+    expect(
+      sessionsOverlap(math, { day: "Tuesday", startTime: "09:00", endTime: "10:30" })
+    ).toBe(false);
+    // Invalid input never reports a clash
+    expect(sessionsOverlap(math, null)).toBe(false);
+    expect(
+      sessionsOverlap(math, { day: "Monday", startTime: "x", endTime: "y" })
+    ).toBe(false);
+  });
+
+  test("findOverlappingSession returns the conflicting session", () => {
+    const schedule = [
+      { id: 1, subject: "Mathematics", day: "Monday", startTime: "09:00", endTime: "10:30" },
+      { id: 2, subject: "Physics", day: "Monday", startTime: "11:00", endTime: "12:30" },
+    ];
+    expect(
+      findOverlappingSession(schedule, { day: "Monday", startTime: "12:00", endTime: "13:00" })
+    ).toBe(schedule[1]);
+    expect(
+      findOverlappingSession(schedule, { day: "Monday", startTime: "10:30", endTime: "11:00" })
+    ).toBeNull();
+    expect(findOverlappingSession(null, schedule[0])).toBeNull();
+  });
+
+  test("rejects adding a session that overlaps an existing one", () => {
+    // Default schedule has Mathematics on Monday 09:00-10:30
+    render(<StudySchedule />);
+    fireEvent.click(screen.getByRole("button", { name: /Add Study Session/i }));
+
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. Mathematics/i), {
+      target: { value: "Biology Lab" },
+    });
+    fireEvent.change(screen.getByLabelText(/Day of Week/i), {
+      target: { value: "Monday" },
+    });
+    fireEvent.change(screen.getByLabelText(/Start Time/i), {
+      target: { value: "10:00" },
+    });
+    fireEvent.change(screen.getByLabelText(/End Time/i), {
+      target: { value: "11:00" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Save to Schedule/i }));
+
+    expect(
+      screen.getByText(/This overlaps with "Mathematics" on Monday/i)
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Biology Lab")).not.toBeInTheDocument();
+  });
+
+  test("allows a back-to-back session after an existing one", () => {
+    render(<StudySchedule />);
+    fireEvent.click(screen.getByRole("button", { name: /Add Study Session/i }));
+
+    fireEvent.change(screen.getByPlaceholderText(/e\.g\. Mathematics/i), {
+      target: { value: "Biology Lab" },
+    });
+    fireEvent.change(screen.getByLabelText(/Day of Week/i), {
+      target: { value: "Monday" },
+    });
+    fireEvent.change(screen.getByLabelText(/Start Time/i), {
+      target: { value: "10:30" },
+    });
+    fireEvent.change(screen.getByLabelText(/End Time/i), {
+      target: { value: "11:00" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Save to Schedule/i }));
+
+    expect(screen.getByText("Biology Lab")).toBeInTheDocument();
   });
 });
