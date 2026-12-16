@@ -1894,3 +1894,383 @@ body.dark .schedule-delete-btn:hover {
   }
 
 }
+
+/* ======================
+   POMODORO & TIME TRACKER EXTENSIONS
+====================== */
+
+.tracker-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.mode-switcher {
+  display: inline-flex;
+  background: var(--bg-content);
+  padding: 4px;
+  border-radius: 12px;
+  gap: 4px;
+}
+
+.mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 7px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.mode-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.settings-icon-btn {
+  border: 1px solid rgba(107, 114, 128, 0.25);
+  background: var(--bg-content);
+  color: var(--text-main);
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.settings-icon-btn:hover,
+.settings-icon-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+/* POMODORO PHASE TABS */
+.pomodoro-tabs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #b95854;
+  padding: 5px;
+  border-radius: 12px;
+  gap: 6px;
+  margin: 4px auto 16px;
+}
+
+body.dark .pomodoro-tabs {
+  background: #7f3936;
+}
+
+.pomodoro-tab {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.92);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, font-weight 0.2s ease;
+}
+
+.pomodoro-tab:hover {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.pomodoro-tab.active {
+  background: rgba(0, 0, 0, 0.24);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* POMODORO SETTINGS MODAL */
+.pomodoro-settings-modal {
+  width: 100%;
+  max-width: 400px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  text-align: left;
+}
+
+.settings-modal-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(107, 114, 128, 0.16);
+}
+
+.settings-modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #a3a3a3;
+}
+
+.settings-close-btn {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #a3a3a3;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.settings-close-btn:hover {
+  color: var(--text-main);
+  background: rgba(107, 114, 128, 0.12);
+}
+
+.settings-modal-body {
+  padding: 20px 22px 24px;
+}
+
+.settings-section-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #a3a3a3;
+  margin-bottom: 16px;
+}
+
+.settings-group-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+
+.settings-time-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-field span {
+  font-size: 14px;
+  font-weight: 700;
+  color: #a3a3a3;
+}
+
+.settings-field input,
+.interval-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: none;
+  background: #efefef;
+  color: #374151;
+  font-weight: 600;
+  font-size: 16px;
+  outline: none;
+}
+
+.settings-field input:focus,
+.interval-input:focus {
+  box-shadow: 0 0 0 2px var(--primary-light);
+}
+
+body.dark .settings-field input,
+body.dark .interval-input {
+  background: #374151;
+  color: var(--text-main);
+}
+
+.interval-input {
+  width: 72px;
+  text-align: left;
+}
+
+.settings-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.toggle-switch {
+  position: relative;
+  width: 58px;
+  height: 32px;
+  border-radius: 999px;
+  border: none;
+  background: #cccccc;
+  cursor: pointer;
+  padding: 3px;
+  transition: background-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+body.dark .toggle-switch {
+  background: #4b5563;
+}
+
+.toggle-switch.on {
+  background: #84cc16;
+}
+
+.toggle-knob {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.toggle-switch.on .toggle-knob {
+  transform: translateX(26px);
+}
+
+/* SECONDARY COUNTDOWN DISPLAY */
+.countdown-display {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--primary);
+  margin: -10px 0 22px;
+  letter-spacing: 0.5px;
+}
+
+/* BACKGROUND RUNNING BANNER */
+.background-timer-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(41, 99, 116, 0.12);
+  color: var(--text-main);
+  border: 1px solid rgba(41, 99, 116, 0.3);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.background-banner-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.banner-link-btn {
+  border: none;
+  background: var(--primary);
+  color: #ffffff;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.banner-link-btn.danger {
+  background: #ef4444;
+}
+
+/* SESSION ITEM ALIGNMENT */
+.session-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+/* CONTROLS WRAP ON SMALL SCREENS */
+.controls {
+  flex-wrap: wrap;
+}
+
+/* TRACKER MODALS */
+.tracker-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: grid;
+  place-items: center;
+  z-index: 60;
+  padding: 16px;
+}
+
+.tracker-modal-card {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-radius: 18px;
+  padding: 24px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+  text-align: left;
+}
+
+.tracker-modal-card h4 {
+  margin: 0 0 10px 0;
+  font-size: 18px;
+}
+
+.tracker-modal-card p {
+  margin: 0 0 18px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.tracker-modal-card .modal-actions.stacked {
+  flex-wrap: wrap;
+}
+
+.tracker-modal-card .modal-secondary-btn {
+  background: var(--bg-content);
+  color: var(--text-main);
+  border: 1px solid rgba(107, 114, 128, 0.25);
+}
+
+.tracker-modal-card .modal-cancel-btn {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid rgba(107, 114, 128, 0.3);
+}
+
+@media (max-width: 520px) {
+  .settings-time-grid {
+    grid-template-columns: 1fr;
+  }
+  .pomodoro-tabs {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}
