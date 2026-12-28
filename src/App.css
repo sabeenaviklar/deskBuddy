@@ -1,5 +1,6 @@
 /* ======================
    THEME VARIABLES
+    ======================*/
 
 :root {
   --bg-main: #EBD5AB;
@@ -27,6 +28,7 @@ body.dark {
 
 /* ======================
    GLOBAL
+    ======================*/
 
 * {
   box-sizing: border-box;
@@ -80,6 +82,7 @@ textarea::placeholder {
 
 /* ======================
    LAYOUT
+    ======================*/
 
 .layout {
   display: flex;
@@ -132,6 +135,7 @@ textarea::placeholder {
 
 /* ======================
    TOPBAR
+    ======================*/
 
 .topbar {
   display: flex;
@@ -162,6 +166,7 @@ textarea::placeholder {
 
 /* ======================
    CARDS
+    ======================*/
 
 .card,
 .panel,
@@ -182,6 +187,7 @@ textarea::placeholder {
 
 /* ======================
    BUTTONS
+    ======================*/
 
 .primary-btn,
 .course-btn,
@@ -211,6 +217,7 @@ textarea::placeholder {
 
 /* ======================
    MAIN LAYOUT
+    ======================*/
 .auth-wrapper {
   display: flex;
   height: 100vh;
@@ -218,6 +225,7 @@ textarea::placeholder {
 
 /* ======================
    LEFT PANEL (LOGIN / SIGNUP)
+    ======================*/
 .auth-left {
   width: 40%;
   background: #0b0f19;
@@ -360,6 +368,7 @@ textarea::placeholder {
 
 /* ======================
    RESPONSIVE
+    ======================*/
 @media (max-width: 900px) {
   .auth-right {
     display: none;
@@ -375,6 +384,7 @@ textarea::placeholder {
 
 /* ======================
    APP LAYOUT
+   ======================*/
 .layout {
   display: flex;
   height: 100vh;
@@ -385,6 +395,7 @@ textarea::placeholder {
 
 /* ======================
    TOP BAR
+    ======================*/
 .topbar {
   display: flex;
   justify-content: space-between;
@@ -403,6 +414,7 @@ textarea::placeholder {
 
 /* ======================
    WELCOME CARD
+    ======================*/
 .welcome {
   background: #296374;
   color: #ffffff;
@@ -423,6 +435,7 @@ textarea::placeholder {
 
 /* ======================
    STATS CARDS
+    ======================*/
 .cards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -449,6 +462,7 @@ textarea::placeholder {
 
 /* ======================
    SUBJECTS
+    ======================*/
 .subjects {
   display: flex;
   gap: 14px;
@@ -470,10 +484,12 @@ textarea::placeholder {
 
 /* ======================
    PANELS (TIME / LEAVE)
+    ======================*/
 
 
 /* ======================
    LEAVE TRACKER
+    ======================*/
 .leave-input {
   margin-bottom: 20px;
 }
@@ -492,6 +508,7 @@ textarea::placeholder {
 
 /* ======================
    DONUT CHART
+    ======================*/
 .donut {
   display: flex;
   flex-direction: column;
@@ -507,6 +524,7 @@ textarea::placeholder {
 
 /* ======================
    CALENDAR WRAPPER
+    ======================*/
 .calendar-wrapper {
   background: #ffffff;
   border-radius: 16px;
@@ -570,6 +588,7 @@ textarea::placeholder {
 
 /* ======================
    LEAVE COUNT
+    ======================*/
 .leave-count {
   font-size: 15px;
   margin-bottom: 10px;
@@ -577,6 +596,7 @@ textarea::placeholder {
 
 /* ======================
    MODAL
+    ======================*/
 .leave-modal {
   position: fixed;
   inset: 0;
@@ -708,9 +728,11 @@ textarea::placeholder {
 
 /* ======================
    TODO / KANBAN
+    ======================*/
 
 /* ======================
    HARRY POTTER TODO
+    ======================*/
 
 .hp-board {
   padding: 30px;
@@ -799,6 +821,7 @@ textarea::placeholder {
 
 /* ======================
    COURSES SECTION
+    ======================*/
 
 .courses-section {
   margin-top: 30px;
@@ -967,6 +990,7 @@ textarea::placeholder {
 
 /* =====================================================
    DARK MODE SAFE OVERRIDES (DO NOT DELETE ANYTHING ABOVE)
+    ======================*/
 
 body.dark .card,
 body.dark .panel,
@@ -1235,6 +1259,7 @@ body.dark .day:hover {
 
 /* ======================
    CONTACT PAGE
+    ======================*/
 
 .contact-container {
   max-width: 520px;
@@ -1329,6 +1354,7 @@ body.dark .day:hover {
 }
 /* =================================
    RESPONSIVE TODO BOARD
+    ======================*/
 
 /* Tablet */
 @media screen and (max-width: 900px) {
@@ -1396,6 +1422,7 @@ body.dark .day:hover {
 }
 /* =================================
    TIME TRACKER RESPONSIVENESS
+    ======================*/
 
 @media screen and (max-width: 900px) {
   .tracker-container {
@@ -1455,6 +1482,7 @@ body.dark .day:hover {
 }
 /* =================================
    LEAVE TRACKER RESPONSIVENESS
+    ======================*/
 
 @media screen and (max-width: 900px) {
   .calendar-wrapper {
@@ -1549,6 +1577,7 @@ body.dark .day:hover {
 }
 /* =====================================
    DASHBOARD RESPONSIVENESS
+    ======================*/
 
 /* Tablet screens */
 @media screen and (max-width: 900px) {
@@ -1652,6 +1681,7 @@ body.dark .day:hover {
 }
 /* =====================================
    MOBILE RESPONSIVENESS - DESK BUDDY
+    ======================*/
 
 /* Tablet */
 @media screen and (max-width: 900px) {
@@ -1802,6 +1832,7 @@ body.dark .day:hover {
 }
 /* =====================================
    LOGIN AND SIGNUP RESPONSIVENESS
+    ======================*/
 
 @media screen and (max-width: 900px) {
   .auth-wrapper {
@@ -1890,6 +1921,7 @@ body.dark .day:hover {
 }
 /* =====================================
    CONTACT PAGE RESPONSIVENESS
+    ======================*/
 
 @media screen and (max-width: 600px) {
   .contact-container {
@@ -1919,6 +1951,7 @@ body.dark .day:hover {
 }
 /* =====================================
    CONTACT PAGE RESPONSIVENESS
+    ======================*/
 
 @media screen and (max-width: 600px) {
   .contact-container {
