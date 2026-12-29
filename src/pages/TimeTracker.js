@@ -13,25 +13,38 @@ function TimeTracker() {
   };
 
   /* ================= STATE ================= */
-  const [seconds, setSeconds] = useState(0);
-  const [isRunning, setIsRunning] = useState(false);
+  const [savedTimer] = useState(() => {
+    const start = Number(localStorage.getItem("runningStart"));
+    const elapsed = Number(localStorage.getItem("runningElapsed"));
+    return {
+      start: Number.isFinite(start) && start > 0 && start <= Date.now() ? start : null,
+      elapsed: Number.isFinite(elapsed) && elapsed > 0 ? elapsed : 0,
+    };
+  });
+  const [seconds, setSeconds] = useState(() =>
+    savedTimer.start
+      ? savedTimer.elapsed + Math.floor((Date.now() - savedTimer.start) / 1000)
+      : 0
+  );
+  const [isRunning, setIsRunning] = useState(Boolean(savedTimer.start));
   const [sessions, setSessions] = useState(
     JSON.parse(localStorage.getItem("sessions")) || []
   );
 
-  const timerRef = useRef(null);
-  const startTimeRef = useRef(null);
+  const startTimeRef = useRef(savedTimer.start);
+  const elapsedBeforeStartRef = useRef(savedTimer.elapsed);
 
-  /* ================= LOAD SAVED TIMER ================= */
+  /* ================= UPDATE RUNNING TIMER ================= */
   useEffect(() => {
-    const savedStart = localStorage.getItem("runningStart");
+    if (!isRunning) return;
 
-    if (savedStart) {
-      const diff = Math.floor((Date.now() - Number(savedStart)) / 1000);
-      setSeconds(diff);
-      start(); // auto resume
-    }
-  }, []);
+    const timer = setInterval(() => {
+      const elapsed = Math.max(0, Math.floor((Date.now() - startTimeRef.current) / 1000));
+      setSeconds(elapsedBeforeStartRef.current + elapsed);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [isRunning]);
 
   /* ================= SAVE SESSIONS ================= */
   useEffect(() => {
@@ -53,23 +66,21 @@ function TimeTracker() {
   /* ================= TIMER ================= */
 
   const start = () => {
-    if (timerRef.current) return;
+    if (isRunning) return;
 
-    setIsRunning(true);
+    elapsedBeforeStartRef.current = seconds;
     startTimeRef.current = Date.now();
     localStorage.setItem("runningStart", startTimeRef.current);
-
-    timerRef.current = setInterval(() => {
-      setSeconds((prev) => prev + 1);
-    }, 1000);
+    localStorage.setItem("runningElapsed", seconds);
+    setIsRunning(true);
   };
 
   const stop = () => {
-    clearInterval(timerRef.current);
-    timerRef.current = null;
+    if (!startTimeRef.current) return;
     setIsRunning(false);
 
     localStorage.removeItem("runningStart");
+    localStorage.removeItem("runningElapsed");
 
     const end = new Date();
     const startTime = new Date(startTimeRef.current);
@@ -77,6 +88,8 @@ function TimeTracker() {
     const duration = Math.floor(
       (end.getTime() - startTime.getTime()) / 1000
     );
+    setSeconds(elapsedBeforeStartRef.current + Math.max(0, duration));
+    startTimeRef.current = null;
 
     if (duration > 0) {
       const newSession = {
@@ -97,11 +110,12 @@ function TimeTracker() {
   };
 
   const reset = () => {
-    clearInterval(timerRef.current);
-    timerRef.current = null;
+    startTimeRef.current = null;
+    elapsedBeforeStartRef.current = 0;
     setSeconds(0);
     setIsRunning(false);
     localStorage.removeItem("runningStart");
+    localStorage.removeItem("runningElapsed");
   };
 
   /* ================= DAILY TOTAL ================= */
