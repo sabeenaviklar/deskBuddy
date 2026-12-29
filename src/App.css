@@ -1,13 +1,13 @@
 /* ======================
    THEME VARIABLES
+   ====================== */
 
 :root {
-  --bg-main: #EBD5AB;
-  --bg-content: #f2e6ce;
+  --bg-main: #f8fafc;
+  --bg-content: #f1f5f9;
   --bg-card: #ffffff;
   --text-main: #1f2937;
   --text-muted: #6b7280;
-
   --primary: #296374;
   --primary-light: #629FAD;
   --sidebar-bg: #0C2C55;
@@ -27,6 +27,7 @@ body.dark {
 
 /* ======================
    GLOBAL
+   ====================== */
 
 * {
   box-sizing: border-box;
@@ -80,6 +81,7 @@ textarea::placeholder {
 
 /* ======================
    LAYOUT
+   ====================== */
 
 .layout {
   display: flex;
@@ -132,6 +134,7 @@ textarea::placeholder {
 
 /* ======================
    TOPBAR
+   ====================== */
 
 .topbar {
   display: flex;
@@ -162,6 +165,7 @@ textarea::placeholder {
 
 /* ======================
    CARDS
+   ====================== */
 
 .card,
 .panel,
@@ -182,6 +186,7 @@ textarea::placeholder {
 
 /* ======================
    BUTTONS
+   ====================== */
 
 .primary-btn,
 .course-btn,
@@ -470,6 +475,7 @@ textarea::placeholder {
 
 /* ======================
    PANELS (TIME / LEAVE)
+   ====================== */
 
 
 /* ======================
@@ -708,9 +714,11 @@ textarea::placeholder {
 
 /* ======================
    TODO / KANBAN
+   ====================== */
 
 /* ======================
    HARRY POTTER TODO
+   ====================== */
 
 .hp-board {
   padding: 30px;
@@ -799,6 +807,7 @@ textarea::placeholder {
 
 /* ======================
    COURSES SECTION
+   ====================== */
 
 .courses-section {
   margin-top: 30px;
@@ -967,6 +976,7 @@ textarea::placeholder {
 
 /* =====================================================
    DARK MODE SAFE OVERRIDES (DO NOT DELETE ANYTHING ABOVE)
+   ====================== */
 
 body.dark .card,
 body.dark .panel,
@@ -1235,6 +1245,7 @@ body.dark .day:hover {
 
 /* ======================
    CONTACT PAGE
+   ====================== */
 
 .contact-container {
   max-width: 520px;
@@ -1329,6 +1340,7 @@ body.dark .day:hover {
 }
 /* =================================
    RESPONSIVE TODO BOARD
+   ====================== */
 
 /* Tablet */
 @media screen and (max-width: 900px) {
@@ -1396,6 +1408,7 @@ body.dark .day:hover {
 }
 /* =================================
    TIME TRACKER RESPONSIVENESS
+   ====================== */
 
 @media screen and (max-width: 900px) {
   .tracker-container {
@@ -1455,6 +1468,7 @@ body.dark .day:hover {
 }
 /* =================================
    LEAVE TRACKER RESPONSIVENESS
+   ====================== */
 
 @media screen and (max-width: 900px) {
   .calendar-wrapper {
@@ -1549,6 +1563,7 @@ body.dark .day:hover {
 }
 /* =====================================
    DASHBOARD RESPONSIVENESS
+   ====================== */
 
 /* Tablet screens */
 @media screen and (max-width: 900px) {
@@ -1652,6 +1667,7 @@ body.dark .day:hover {
 }
 /* =====================================
    MOBILE RESPONSIVENESS - DESK BUDDY
+   ====================== */
 
 /* Tablet */
 @media screen and (max-width: 900px) {
@@ -1802,6 +1818,7 @@ body.dark .day:hover {
 }
 /* =====================================
    LOGIN AND SIGNUP RESPONSIVENESS
+   ====================== */
 
 @media screen and (max-width: 900px) {
   .auth-wrapper {
@@ -1890,6 +1907,7 @@ body.dark .day:hover {
 }
 /* =====================================
    CONTACT PAGE RESPONSIVENESS
+   ====================== */
 
 @media screen and (max-width: 600px) {
   .contact-container {
@@ -1919,6 +1937,7 @@ body.dark .day:hover {
 }
 /* =====================================
    CONTACT PAGE RESPONSIVENESS
+   ====================== */
 
 @media screen and (max-width: 600px) {
   .contact-container {
