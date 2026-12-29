@@ -6,9 +6,12 @@ import "./App.css";
 
 function App() {
   const [page, setPage] = useState("login");
-  const [user, setUser] = useState(
-    JSON.parse(localStorage.getItem("user"))
-  );
+  const [user, setUser] = useState(() => {
+    const savedUser = JSON.parse(localStorage.getItem("user"));
+    return savedUser && localStorage.getItem("loggedIn") === "true"
+      ? savedUser
+      : null;
+  });
 
   const [darkMode, setDarkMode] = useState(
     localStorage.getItem("theme") === "dark"

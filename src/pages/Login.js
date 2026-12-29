@@ -162,6 +162,7 @@ function Login({ setPage, setUser, darkMode, setDarkMode }) {
       savedUser.password === password
     ) {
       // ✅ THIS is the correct login
+      localStorage.setItem("loggedIn", "true");
       setUser(savedUser);
     } else {
       alert("Invalid credentials");
