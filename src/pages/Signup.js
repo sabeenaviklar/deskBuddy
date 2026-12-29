@@ -16,6 +16,7 @@ function Signup({ setPage, darkMode, setDarkMode }) {
         "user",
         JSON.stringify({ name, username, password })
       );
+      localStorage.setItem("loggedIn", "false");
   
       alert("Account created successfully!");
       setPage("login");

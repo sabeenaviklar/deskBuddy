@@ -49,7 +49,7 @@ function Dashboard({ setUser, darkMode, setDarkMode }) {
           setActiveCourse(null);
         }}
         logout={() => {
-          localStorage.removeItem("user");
+          localStorage.setItem("loggedIn", "false");
           setUser(null);
         }}
       />
