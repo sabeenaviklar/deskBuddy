@@ -65,8 +65,8 @@ Follow these steps to get a local copy up and running:
 
 ## 1️⃣ Clone the repository
 ```bash
-git clone [https://github.com/your-username/desk-buddy.git](https://github.com/your-username/desk-buddy.git)
-cd desk-buddy
+git clone https://github.com/sabeenaviklar/deskBuddy.git
+cd deskBuddy
 ```
 ## 2️⃣ Install Dependencies
 ```bash
@@ -79,6 +79,17 @@ npm start
 ```
 
 Your app will run at: http://localhost:3000
+
+## Verify changes before opening a pull request
+
+Run these commands from the project root after installing dependencies:
+
+```bash
+npm test -- --watchAll=false
+npm run build
+```
+
+The first command runs the test suite once and exits. The second creates a production build in `build/`. In your pull request, note which checks you ran and include before-and-after screenshots for visible UI changes when practical.
 
 ## 👩‍🎓 Authors
 Created with ❤️ by Sabeena 
