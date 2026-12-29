@@ -13,6 +13,13 @@ function TimeTracker() {
   };
 
   /* ================= STATE ================= */
+  const [mode, setMode] = useState("stopwatch"); // stopwatch | focus | shortBreak | longBreak
+  const [customMinutes, setCustomMinutes] = useState({
+    focus: 25,
+    shortBreak: 5,
+    longBreak: 15,
+  });
+
   const [seconds, setSeconds] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [sessions, setSessions] = useState(
@@ -26,10 +33,10 @@ function TimeTracker() {
   useEffect(() => {
     const savedStart = localStorage.getItem("runningStart");
 
-    if (savedStart) {
+    if (savedStart && mode === "stopwatch") {
       const diff = Math.floor((Date.now() - Number(savedStart)) / 1000);
       setSeconds(diff);
-      start(); // auto resume
+      start();
     }
   }, []);
 
@@ -38,11 +45,20 @@ function TimeTracker() {
     localStorage.setItem("sessions", JSON.stringify(sessions));
   }, [sessions]);
 
+  /* ================= CLEANUP ================= */
+  useEffect(() => {
+    return () => clearInterval(timerRef.current);
+  }, []);
+
   /* ================= FORMAT TIME ================= */
   const formatTime = (total) => {
     const h = Math.floor(total / 3600);
     const m = Math.floor((total % 3600) / 60);
     const s = total % 60;
+
+    if (mode !== "stopwatch") {
+      return `${String(m).padStart(2, "0")} : ${String(s).padStart(2, "0")}`;
+    }
 
     return `${String(h).padStart(2, "0")} : ${String(m).padStart(
       2,
@@ -50,18 +66,96 @@ function TimeTracker() {
     )} : ${String(s).padStart(2, "0")}`;
   };
 
+  /* ================= MODE SWITCH ================= */
+  const switchMode = (newMode) => {
+    clearInterval(timerRef.current);
+    timerRef.current = null;
+    setIsRunning(false);
+    localStorage.removeItem("runningStart");
+    setMode(newMode);
+
+    if (newMode === "stopwatch") {
+      setSeconds(0);
+    } else {
+      setSeconds(customMinutes[newMode] * 60);
+    }
+  };
+
+  const handleDurationChange = (e) => {
+    const val = Math.max(1, Math.min(120, Number(e.target.value) || 1));
+    setCustomMinutes((prev) => ({ ...prev, [mode]: val }));
+    if (!isRunning) {
+      setSeconds(val * 60);
+    }
+  };
+
   /* ================= TIMER ================= */
+  const saveCompletedSession = (durationInSec, label) => {
+    if (durationInSec <= 0) return;
+
+    const end = new Date();
+    const startTime = startTimeRef.current
+      ? new Date(startTimeRef.current)
+      : new Date(end.getTime() - durationInSec * 1000);
+
+    const newSession = {
+      id: Date.now(),
+      label,
+      duration: durationInSec,
+      start: startTime.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      end: end.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    };
+
+    setSessions((prev) => [newSession, ...prev]);
+  };
 
   const start = () => {
     if (timerRef.current) return;
 
+    if (mode !== "stopwatch" && seconds <= 0) {
+      setSeconds(customMinutes[mode] * 60);
+    }
+
     setIsRunning(true);
     startTimeRef.current = Date.now();
-    localStorage.setItem("runningStart", startTimeRef.current);
 
-    timerRef.current = setInterval(() => {
-      setSeconds((prev) => prev + 1);
-    }, 1000);
+    if (mode === "stopwatch") {
+      localStorage.setItem("runningStart", startTimeRef.current);
+      timerRef.current = setInterval(() => {
+        setSeconds((prev) => prev + 1);
+      }, 1000);
+    } else {
+      timerRef.current = setInterval(() => {
+        setSeconds((prev) => {
+          if (prev <= 1) {
+            clearInterval(timerRef.current);
+            timerRef.current = null;
+            setIsRunning(false);
+
+            const sessionLabel =
+              mode === "focus"
+                ? "Pomodoro Focus"
+                : mode === "shortBreak"
+                ? "Short Break"
+                : "Long Break";
+
+            if (mode === "focus") {
+              saveCompletedSession(customMinutes[mode] * 60, sessionLabel);
+            }
+
+            alert(`⏰ ${sessionLabel} completed!`);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
   };
 
   const stop = () => {
@@ -69,43 +163,31 @@ function TimeTracker() {
     timerRef.current = null;
     setIsRunning(false);
 
-    localStorage.removeItem("runningStart");
-
-    const end = new Date();
-    const startTime = new Date(startTimeRef.current);
-
-    const duration = Math.floor(
-      (end.getTime() - startTime.getTime()) / 1000
-    );
-
-    if (duration > 0) {
-      const newSession = {
-        id: Date.now(),
-        duration,
-        start: startTime.toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-        end: end.toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      };
-
-      setSessions((prev) => [newSession, ...prev]);
+    if (mode === "stopwatch") {
+      localStorage.removeItem("runningStart");
+      const end = new Date();
+      const startTime = new Date(startTimeRef.current);
+      const duration = Math.floor(
+        (end.getTime() - startTime.getTime()) / 1000
+      );
+      saveCompletedSession(duration, "Stopwatch");
     }
   };
 
   const reset = () => {
     clearInterval(timerRef.current);
     timerRef.current = null;
-    setSeconds(0);
     setIsRunning(false);
     localStorage.removeItem("runningStart");
+
+    if (mode === "stopwatch") {
+      setSeconds(0);
+    } else {
+      setSeconds(customMinutes[mode] * 60);
+    }
   };
 
   /* ================= DAILY TOTAL ================= */
-
   const totalToday = sessions.reduce((acc, s) => acc + s.duration, 0);
 
   /* ================= CLOCK ANGLES ================= */
@@ -114,7 +196,6 @@ function TimeTracker() {
   const hourAngle = ((seconds / 3600) % 12) * 30;
 
   /* ================= UI ================= */
-
   return (
     <div className="tracker-container">
       {/* MAIN CARD */}
@@ -123,10 +204,62 @@ function TimeTracker() {
           {getGreeting()}, {userName} 👋
         </h3>
 
-        <h2 className="tracker-title">Track Your Time</h2>
+        <h2 className="tracker-title">
+          {mode === "stopwatch" ? "Track Your Time" : "Pomodoro Timer"}
+        </h2>
+
+        {/* MODE TABS */}
+        <div className="controls" style={{ marginBottom: "14px", flexWrap: "wrap" }}>
+          <button
+            className={mode === "stopwatch" ? "primary-btn" : "secondary-btn"}
+            onClick={() => switchMode("stopwatch")}
+          >
+            Stopwatch
+          </button>
+          <button
+            className={mode === "focus" ? "primary-btn" : "secondary-btn"}
+            onClick={() => switchMode("focus")}
+          >
+            Focus ({customMinutes.focus}m)
+          </button>
+          <button
+            className={mode === "shortBreak" ? "primary-btn" : "secondary-btn"}
+            onClick={() => switchMode("shortBreak")}
+          >
+            Short Break ({customMinutes.shortBreak}m)
+          </button>
+          <button
+            className={mode === "longBreak" ? "primary-btn" : "secondary-btn"}
+            onClick={() => switchMode("longBreak")}
+          >
+            Long Break ({customMinutes.longBreak}m)
+          </button>
+        </div>
+
+        {/* CUSTOM DURATION INPUT */}
+        {mode !== "stopwatch" && (
+          <div style={{ marginBottom: "12px", fontSize: "14px" }}>
+            <label>
+              Set Minutes:{" "}
+              <input
+                type="number"
+                min="1"
+                max="120"
+                disabled={isRunning}
+                value={customMinutes[mode]}
+                onChange={handleDurationChange}
+                style={{ width: "60px", padding: "4px", textAlign: "center" }}
+              />
+            </label>
+          </div>
+        )}
 
         <div className={`status ${isRunning ? "running" : "stopped"}`}>
-          {isRunning ? "● Tracking Time" : "● Stopped"}
+          {isRunning
+            ? mode === "stopwatch"
+              ? "● Tracking Time"
+              : "● Session Active"
+            : "● Paused / Ready"}
         </div>
 
         {/* CLOCK */}
@@ -180,7 +313,7 @@ function TimeTracker() {
         ) : (
           sessions.map((s) => (
             <div key={s.id} className="session-item">
-              ⏱ {s.start} — {s.end}
+              ⏱ {s.label ? `${s.label}: ` : ""}{s.start} — {s.end}
               <span>{formatTime(s.duration)}</span>
             </div>
           ))
