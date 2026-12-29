@@ -1,101 +1,3 @@
-// import { useState, useEffect } from "react";
-
-// const initialData = {
-//   todo: [],
-//   progress: [],
-//   done: []
-// };
-
-// function TodoBoard() {
-//   const [tasks, setTasks] = useState(
-//     JSON.parse(localStorage.getItem("tasks")) || initialData
-//   );
-//   const [newTask, setNewTask] = useState("");
-
-//   useEffect(() => {
-//     localStorage.setItem("tasks", JSON.stringify(tasks));
-//   }, [tasks]);
-
-//   const addTask = () => {
-//     if (!newTask.trim()) return;
-//     setTasks({
-//       ...tasks,
-//       todo: [...tasks.todo, { id: Date.now(), text: newTask }]
-//     });
-//     setNewTask("");
-//   };
-
-//   const onDragStart = (e, task, from) => {
-//     e.dataTransfer.setData(
-//       "task",
-//       JSON.stringify({ task, from })
-//     );
-//   };
-
-//   const onDrop = (e, to) => {
-//     const { task, from } = JSON.parse(
-//       e.dataTransfer.getData("task")
-//     );
-
-//     if (from === to) return;
-
-//     setTasks({
-//       ...tasks,
-//       [from]: tasks[from].filter(t => t.id !== task.id),
-//       [to]: [...tasks[to], task]
-//     });
-//   };
-
-//   const allowDrop = (e) => e.preventDefault();
-
-//   const renderColumn = (title, key, color) => (
-//     <div
-//       className="kanban-column"
-//       onDrop={(e) => onDrop(e, key)}
-//       onDragOver={allowDrop}
-//     >
-//       <div className="kanban-header" style={{ background: color }}>
-//         {title}
-//       </div>
-
-//       {tasks[key].map(task => (
-//         <div
-//           key={task.id}
-//           className="kanban-task"
-//           draggable
-//           onDragStart={(e) => onDragStart(e, task, key)}
-//         >
-//           {task.text}
-//         </div>
-//       ))}
-//     </div>
-//   );
-
-//   return (
-//     <div className="todo-wrapper">
-//       <h2>Task Board</h2>
-
-//       <div className="todo-input">
-//         <input
-//           placeholder="Add new task..."
-//           value={newTask}
-//           onChange={(e) => setNewTask(e.target.value)}
-//         />
-//         <button onClick={addTask}>Add</button>
-//       </div>
-
-//       <div className="kanban-board">
-//         {renderColumn("To Do", "todo", "#64748b")}
-//         {renderColumn("In Progress", "progress", "#3b82f6")}
-//         {renderColumn("Done", "done", "#22c55e")}
-//       </div>
-//     </div>
-//   );
-// }
-
-// export default TodoBoard;
-
-
 import { useState, useEffect } from "react";
 
 const houses = ["Gryffindor", "Slytherin", "Ravenclaw", "Hufflepuff"];
@@ -107,11 +9,19 @@ const houseColors = {
   Hufflepuff: "#92400e",
 };
 
+const priorityColors = {
+  High: "#dc2626",
+  Medium: "#d97706",
+  Low: "#16a34a",
+};
+
 function TodoBoard() {
   const [tasks, setTasks] = useState(
     JSON.parse(localStorage.getItem("hp_tasks")) || []
   );
   const [text, setText] = useState("");
+  const [priority, setPriority] = useState("Medium");
+  const [dueDate, setDueDate] = useState("");
 
   useEffect(() => {
     localStorage.setItem("hp_tasks", JSON.stringify(tasks));
@@ -130,9 +40,13 @@ function TodoBoard() {
         text,
         status: "todo",
         house: randomHouse,
+        priority,
+        dueDate,
       },
     ]);
     setText("");
+    setPriority("Medium");
+    setDueDate("");
   };
 
   const moveTask = (id, status) => {
@@ -143,37 +57,78 @@ function TodoBoard() {
     setTasks(tasks.filter(t => t.id !== id));
   };
 
+  const getDeadlineInfo = (dateString, status) => {
+    if (!dateString || status === "done") return null;
+    const today = new Date().toISOString().split("T")[0];
+    if (dateString < today) return { label: `Overdue (${dateString})`, color: "#dc2626" };
+    if (dateString === today) return { label: "Due Today!", color: "#d97706" };
+    return { label: `Due: ${dateString}`, color: "#475569" };
+  };
+
   const renderColumn = (title, status) => (
     <div className="hp-column">
       <h3>{title}</h3>
 
       {tasks
         .filter(t => t.status === status)
-        .map(task => (
-          <div
-            key={task.id}
-            className="hp-card"
-            style={{ borderLeft: `6px solid ${houseColors[task.house]}` }}
-          >
-            <p>{task.text}</p>
-            <span className="house">{task.house}</span>
+        .map(task => {
+          const deadline = getDeadlineInfo(task.dueDate, status);
+          const taskPriority = task.priority || "Medium";
 
-            <div className="actions">
-              {status !== "todo" && (
-                <button onClick={() => moveTask(task.id, "todo")}>⬅</button>
-              )}
-              {status !== "progress" && (
-                <button onClick={() => moveTask(task.id, "progress")}>🪄</button>
-              )}
-              {status !== "done" && (
-                <button onClick={() => moveTask(task.id, "done")}>✔</button>
-              )}
-              <button className="delete" onClick={() => deleteTask(task.id)}>
-                ✖
-              </button>
+          return (
+            <div
+              key={task.id}
+              className="hp-card"
+              style={{ borderLeft: `6px solid ${houseColors[task.house]}` }}
+            >
+              <p>{task.text}</p>
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center", marginBottom: "8px" }}>
+                <span className="house">{task.house}</span>
+
+                <span
+                  style={{
+                    background: priorityColors[taskPriority],
+                    color: "#fff",
+                    padding: "2px 8px",
+                    borderRadius: "12px",
+                    fontSize: "12px",
+                    fontWeight: "bold",
+                  }}
+                >
+                  {taskPriority}
+                </span>
+
+                {deadline && (
+                  <span
+                    style={{
+                      color: deadline.color,
+                      fontSize: "12px",
+                      fontWeight: "600",
+                    }}
+                  >
+                    ⏰ {deadline.label}
+                  </span>
+                )}
+              </div>
+
+              <div className="actions">
+                {status !== "todo" && (
+                  <button onClick={() => moveTask(task.id, "todo")}>⬅</button>
+                )}
+                {status !== "progress" && (
+                  <button onClick={() => moveTask(task.id, "progress")}>🪄</button>
+                )}
+                {status !== "done" && (
+                  <button onClick={() => moveTask(task.id, "done")}>✔</button>
+                )}
+                <button className="delete" onClick={() => deleteTask(task.id)}>
+                  ✖
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
     </div>
   );
 
@@ -186,6 +141,19 @@ function TodoBoard() {
           placeholder="Write your magical task..."
           value={text}
           onChange={e => setText(e.target.value)}
+        />
+        <select
+          value={priority}
+          onChange={e => setPriority(e.target.value)}
+        >
+          <option value="High">High Priority</option>
+          <option value="Medium">Medium Priority</option>
+          <option value="Low">Low Priority</option>
+        </select>
+        <input
+          type="date"
+          value={dueDate}
+          onChange={e => setDueDate(e.target.value)}
         />
         <button onClick={addTask}>Cast Spell ✨</button>
       </div>
