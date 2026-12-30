@@ -1,8 +1,16 @@
 import { useState, useRef, useEffect } from "react";
+import {
+  readStoredArray,
+  readStoredObject,
+  readStoredText,
+  removeStoredItem,
+  writeStoredJson,
+  writeStoredText,
+} from "../utils/storage";
 
 function TimeTracker() {
   /* ================= USER ================= */
-  const storedUser = JSON.parse(localStorage.getItem("user"));
+  const storedUser = readStoredObject("user");
   const userName = storedUser?.name || "User";
 
   const getGreeting = () => {
@@ -15,8 +23,13 @@ function TimeTracker() {
   /* ================= STATE ================= */
   const [seconds, setSeconds] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
-  const [sessions, setSessions] = useState(
-    JSON.parse(localStorage.getItem("sessions")) || []
+  const [sessions, setSessions] = useState(() =>
+    readStoredArray("sessions").filter(
+      (session) =>
+        session &&
+        typeof session === "object" &&
+        Number.isFinite(Number(session.duration))
+    )
   );
 
   const timerRef = useRef(null);
@@ -24,7 +37,7 @@ function TimeTracker() {
 
   /* ================= LOAD SAVED TIMER ================= */
   useEffect(() => {
-    const savedStart = localStorage.getItem("runningStart");
+    const savedStart = readStoredText("runningStart");
 
     if (savedStart) {
       const diff = Math.floor((Date.now() - Number(savedStart)) / 1000);
@@ -35,7 +48,7 @@ function TimeTracker() {
 
   /* ================= SAVE SESSIONS ================= */
   useEffect(() => {
-    localStorage.setItem("sessions", JSON.stringify(sessions));
+    writeStoredJson("sessions", sessions);
   }, [sessions]);
 
   /* ================= FORMAT TIME ================= */
@@ -57,7 +70,7 @@ function TimeTracker() {
 
     setIsRunning(true);
     startTimeRef.current = Date.now();
-    localStorage.setItem("runningStart", startTimeRef.current);
+    writeStoredText("runningStart", String(startTimeRef.current));
 
     timerRef.current = setInterval(() => {
       setSeconds((prev) => prev + 1);
@@ -69,7 +82,7 @@ function TimeTracker() {
     timerRef.current = null;
     setIsRunning(false);
 
-    localStorage.removeItem("runningStart");
+    removeStoredItem("runningStart");
 
     const end = new Date();
     const startTime = new Date(startTimeRef.current);
@@ -101,7 +114,7 @@ function TimeTracker() {
     timerRef.current = null;
     setSeconds(0);
     setIsRunning(false);
-    localStorage.removeItem("runningStart");
+    removeStoredItem("runningStart");
   };
 
   /* ================= DAILY TOTAL ================= */

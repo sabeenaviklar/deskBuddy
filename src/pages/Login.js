@@ -148,13 +148,14 @@
 
 // pages/Login.js
 import loginImg from "./login.png";
+import { readStoredObject } from "../utils/storage";
 
 function Login({ setPage, setUser, darkMode, setDarkMode }) {
   const handleLogin = () => {
     const username = document.getElementById("login-username").value;
     const password = document.getElementById("login-password").value;
 
-    const savedUser = JSON.parse(localStorage.getItem("user"));
+    const savedUser = readStoredObject("user");
 
     if (
       savedUser &&

@@ -176,6 +176,12 @@
   
   
 import { useState, useEffect } from "react";
+import {
+  readStoredArray,
+  readStoredText,
+  writeStoredJson,
+  writeStoredText,
+} from "../utils/storage";
 
 /* ======================
    MAIN COMPONENT
@@ -183,12 +189,18 @@ import { useState, useEffect } from "react";
 function LeaveTracker() {
   const today = new Date();
 
-  const [workingDays, setWorkingDays] = useState(
-    Number(localStorage.getItem("workingDays")) || 200
-  );
+  const [workingDays, setWorkingDays] = useState(() => {
+    const saved = Number(readStoredText("workingDays"));
+    return Number.isFinite(saved) && saved > 0 ? saved : 200;
+  });
 
-  const [leaves, setLeaves] = useState(
-    JSON.parse(localStorage.getItem("leaveData")) || []
+  const [leaves, setLeaves] = useState(() =>
+    readStoredArray("leaveData").filter(
+      (leave) =>
+        leave &&
+        typeof leave === "object" &&
+        typeof leave.date === "string"
+    )
   );
 
   const [month, setMonth] = useState(today.getMonth());
@@ -198,8 +210,8 @@ function LeaveTracker() {
   const [reason, setReason] = useState("");
 
   useEffect(() => {
-    localStorage.setItem("leaveData", JSON.stringify(leaves));
-    localStorage.setItem("workingDays", workingDays);
+    writeStoredJson("leaveData", leaves);
+    writeStoredText("workingDays", String(workingDays));
   }, [leaves, workingDays]);
 
   const addLeave = () => {
