@@ -1,5 +1,50 @@
 import { useState, useRef, useEffect } from "react";
 
+/**
+ * Formats a Date object as a local YYYY-MM-DD calendar date key.
+ * @param {Date} [date=new Date()] - Date to format in local time.
+ * @returns {string} Local date string formatted as YYYY-MM-DD.
+ */
+export function getLocalDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Checks whether a stored session belongs to the given local YYYY-MM-DD date.
+ * Returns false safely for legacy or malformed sessions without a valid date.
+ * @param {object} session - Stored study session object.
+ * @param {string} targetDateKey - Local YYYY-MM-DD date string to match.
+ * @returns {boolean} True when the session date matches targetDateKey.
+ */
+export function isSessionOnDate(session, targetDateKey) {
+  if (!session || typeof session.date !== "string" || !session.date) {
+    return false;
+  }
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(session.date)) {
+    return session.date === targetDateKey;
+  }
+
+  const parsed = new Date(session.date);
+  if (Number.isNaN(parsed.getTime())) {
+    return false;
+  }
+
+  return getLocalDateKey(parsed) === targetDateKey;
+}
+
+const loadStoredSessions = () => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem("sessions"));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
 function TimeTracker() {
   /* ================= USER ================= */
   const storedUser = JSON.parse(localStorage.getItem("user"));
@@ -15,9 +60,7 @@ function TimeTracker() {
   /* ================= STATE ================= */
   const [seconds, setSeconds] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
-  const [sessions, setSessions] = useState(
-    JSON.parse(localStorage.getItem("sessions")) || []
-  );
+  const [sessions, setSessions] = useState(loadStoredSessions);
 
   const timerRef = useRef(null);
   const startTimeRef = useRef(null);
@@ -31,6 +74,13 @@ function TimeTracker() {
       setSeconds(diff);
       start(); // auto resume
     }
+
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    };
   }, []);
 
   /* ================= SAVE SESSIONS ================= */
@@ -81,6 +131,7 @@ function TimeTracker() {
     if (duration > 0) {
       const newSession = {
         id: Date.now(),
+        date: getLocalDateKey(end),
         duration,
         start: startTime.toLocaleTimeString([], {
           hour: "2-digit",
@@ -106,7 +157,12 @@ function TimeTracker() {
 
   /* ================= DAILY TOTAL ================= */
 
-  const totalToday = sessions.reduce((acc, s) => acc + s.duration, 0);
+  const todayDate = getLocalDateKey();
+  const todaySessions = sessions.filter((s) => isSessionOnDate(s, todayDate));
+  const totalToday = todaySessions.reduce(
+    (acc, s) => acc + (Number(s?.duration) || 0),
+    0
+  );
 
   /* ================= CLOCK ANGLES ================= */
   const secondAngle = (seconds % 60) * 6;
@@ -173,12 +229,12 @@ function TimeTracker() {
           Total Today: <strong>{formatTime(totalToday)}</strong>
         </div>
 
-        {sessions.length === 0 ? (
+        {todaySessions.length === 0 ? (
           <p className="empty">
             Start tracking to record your first session 🚀
           </p>
         ) : (
-          sessions.map((s) => (
+          todaySessions.map((s) => (
             <div key={s.id} className="session-item">
               ⏱ {s.start} — {s.end}
               <span>{formatTime(s.duration)}</span>
