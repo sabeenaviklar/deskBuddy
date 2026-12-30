@@ -177,15 +177,35 @@
   
 import { useState, useEffect } from "react";
 
+const DEFAULT_WORKING_DAYS = 200;
+
+/**
+ * Parse a raw working-days value into a positive safe integer, or null if invalid.
+ */
+function parseWorkingDays(rawValue) {
+  if (rawValue === null || rawValue === undefined) return null;
+  const trimmed = String(rawValue).trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const parsed = Number(trimmed);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+function getInitialWorkingDays() {
+  const saved = parseWorkingDays(localStorage.getItem("workingDays"));
+  return saved ?? DEFAULT_WORKING_DAYS;
+}
+
 /* ======================
    MAIN COMPONENT
 ====================== */
 function LeaveTracker() {
   const today = new Date();
 
-  const [workingDays, setWorkingDays] = useState(
-    Number(localStorage.getItem("workingDays")) || 200
+  const [workingDays, setWorkingDays] = useState(getInitialWorkingDays);
+  const [workingDaysInput, setWorkingDaysInput] = useState(() =>
+    String(getInitialWorkingDays())
   );
+  const [workingDaysError, setWorkingDaysError] = useState("");
 
   const [leaves, setLeaves] = useState(
     JSON.parse(localStorage.getItem("leaveData")) || []
@@ -199,8 +219,22 @@ function LeaveTracker() {
 
   useEffect(() => {
     localStorage.setItem("leaveData", JSON.stringify(leaves));
-    localStorage.setItem("workingDays", workingDays);
+    localStorage.setItem("workingDays", String(workingDays));
   }, [leaves, workingDays]);
+
+  const handleWorkingDaysChange = (e) => {
+    const nextRaw = e.target.value;
+    setWorkingDaysInput(nextRaw);
+
+    const validDays = parseWorkingDays(nextRaw);
+    if (validDays === null) {
+      setWorkingDaysError("Please enter a positive whole number (1 or greater).");
+      return;
+    }
+
+    setWorkingDaysError("");
+    setWorkingDays(validDays);
+  };
 
   const addLeave = () => {
     if (!reason) return alert("Please enter reason");
@@ -211,9 +245,10 @@ function LeaveTracker() {
   };
 
   const leaveCount = leaves.length;
-  const leavePercent = workingDays
-    ? Math.round((leaveCount / workingDays) * 100)
-    : 0;
+  const leavePercent =
+    workingDays > 0
+      ? Math.min(100, Math.max(0, Math.round((leaveCount / workingDays) * 100)))
+      : 0;
 
   return (
     <div className="panel">
@@ -221,12 +256,22 @@ function LeaveTracker() {
 
       {/* WORKING DAYS */}
       <div className="leave-input">
-        <label>Total Working Days</label>
+        <label htmlFor="working-days-input">Total Working Days</label>
         <input
+          id="working-days-input"
           type="number"
-          value={workingDays}
-          onChange={(e) => setWorkingDays(Number(e.target.value))}
+          min="1"
+          step="1"
+          value={workingDaysInput}
+          onChange={handleWorkingDaysChange}
+          aria-invalid={Boolean(workingDaysError)}
+          aria-describedby={workingDaysError ? "working-days-error" : undefined}
         />
+        {workingDaysError && (
+          <p id="working-days-error" className="leave-error" role="alert">
+            {workingDaysError}
+          </p>
+        )}
       </div>
 
       {/* DONUT */}
@@ -341,7 +386,8 @@ function Calendar({ month, year, setMonth, setYear, leaves, onSelectDate }) {
    DONUT CHART
 ====================== */
 function DonutChart({ percent }) {
-  const dash = percent * 3.77;
+  const clampedPercent = Math.min(100, Math.max(0, percent));
+  const dash = clampedPercent * 3.77;
 
   return (
     <div className="donut">
@@ -372,7 +418,7 @@ function DonutChart({ percent }) {
           fontSize="22"
           fontWeight="700"
         >
-          {percent}%
+          {clampedPercent}%
         </text>
       </svg>
       <p>Leave %</p>

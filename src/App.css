@@ -490,6 +490,18 @@ textarea::placeholder {
   border: 1px solid #cbd5e1;
 }
 
+.leave-input input[aria-invalid="true"] {
+  border-color: #ef4444;
+  outline-color: #ef4444;
+}
+
+.leave-error {
+  margin: 6px 0 0;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 500;
+}
+
 /* ======================
    DONUT CHART
 .donut {
