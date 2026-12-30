@@ -45,6 +45,7 @@ const Contact = () => {
 
     if (Object.keys(validationErrors).length === 0) {
       console.log("Form Submitted:", formData);
+      setErrors({});
       setSubmitted(true);
 
       setFormData({
@@ -53,6 +54,7 @@ const Contact = () => {
         message: ""
       });
     } else {
+      setSubmitted(false);
       setErrors(validationErrors);
     }
   };
