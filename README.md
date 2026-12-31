@@ -1,29 +1,29 @@
 # 📚 Desk Buddy – Student Productivity Dashboard
 
-**Desk Buddy** is a comprehensive productivity hub built with **React.js**, designed to help students streamline their academic life. From tracking course progress to managing study sessions with a themed To-Do board, this dashboard brings everything into one cohesive interface.
-
-This project showcases component-based architecture, efficient state management, and data persistence using frontend best practices.
+**Desk Buddy** is a React-based student productivity dashboard designed to help learners organize their academic workflow in one place. From tracking course progress and logging study sessions to planning daily timetables, managing tasks, and monitoring leave days, Desk Buddy combines clean UI design with client-side persistence via `localStorage`.
 
 ---
 
-## 🚀 Preview
-![Dashboard Screenshot](./src/assets/homepage.png)
-![Time Tracker](./src/assets/timetracker.png)
-![To Do Section](./src/assets/todo.png)
-![Leave Tracker](./src/assets/leavetracker.png)
+## 📖 Project Overview
+
+Students often juggle multiple disconnected tools for schedules, timers, to-do lists, and attendance tracking. **Desk Buddy** brings these essentials together into a single, responsive web application with:
+- A centralized **Dashboard** for quick progress visibility across subjects.
+- Dedicated productivity modules accessible from a persistent **Sidebar** and **Topbar**.
+- Instant **Light / Dark Mode** theming and zero-backend persistence using browser `localStorage`.
 
 ---
 
-## ✨ Features
+## ✨ Key Features
 
-* 🔐 **Authentication**: Functional Sign Up & Login system.
-* 📊 **Course Tracking**: Visualize academic progress with dynamic progress bars.
-* ⏱️ **Study Time Tracker**: Integrated Start/Stop/Reset timer for deep work sessions.
-* ⚡ **Harry Potter–Themed To-Do Board**: Manage tasks with a touch of magic.
-* 📅 **Study Schedule**: Plan your daily study timetable with subject tags, custom time slots, day-by-day schedule views, and completion tracking.
-* 📅 **Leave Tracker**: Log absences with a calendar view and visual donut charts.
-* 💾 **Persistent Storage**: All data is saved to `localStorage`, so your progress stays even after a refresh.
-* 📱 **Responsive Design**: Clean UI optimized for various screen sizes.
+- 🔐 **Authentication (`Login` / `Signup`)**: Local user session management stored in `localStorage`.
+- 📊 **Dashboard & Course Progress**: Track enrolled subjects, completed lessons, and overall progress percentages.
+- ⏱️ **Study Time Tracker**: Built-in Start, Stop, and Reset timer for focused study sessions.
+- 📅 **Study Schedule**: Plan daily study timetables with subject tags, custom time slots, day-by-day views, and completion tracking.
+- ⚡ **Harry Potter–Themed To-Do Board**: Organize study tasks with a themed task board.
+- 🗓️ **Leave Tracker**: Log leave dates with reasons on an interactive monthly calendar, configure total working days, and view leave percentages on a donut chart.
+- 🌗 **Dark & Light Mode**: Persistent theme toggle synced with `localStorage`.
+- 💾 **Persistent Client Storage**: Progress, schedules, tasks, leaves, and preferences persist across page refreshes via `localStorage`.
+- 📱 **Responsive Design**: Adaptive layout for desktop and mobile viewports.
 
 ---
 
@@ -31,55 +31,173 @@ This project showcases component-based architecture, efficient state management,
 
 | Layer | Technology |
 | :--- | :--- |
-| **Frontend** | React.js |
-| **Styling** | CSS3 (Custom Properties) |
-| **Storage** | LocalStorage API |
-| **Icons** | FontAwesome / Lucide React (optional) |
+| **Frontend** | React (`^19.2.3`), Create React App (`react-scripts 5.0.1`) |
+| **Styling** | CSS3 (Custom Properties & Dark Mode support) |
+| **State & Persistence** | React Hooks (`useState`, `useEffect`) + Browser `localStorage` |
+| **Testing** | Jest, React Testing Library (`@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`) |
 
 ---
 
-## 📂 Folder Structure
+## 🗺️ Architecture & Workflow Diagrams
+
+### Application Architecture & Navigation Flow
+
+```mermaid
+flowchart TD
+    Entry["index.js / App.js"] --> Theme["Theme Effect (Light / Dark in localStorage)"]
+    Entry --> AuthCheck{"User in localStorage?"}
+
+    AuthCheck -- No --> AuthPages["Login / Signup Pages"]
+    AuthPages -- Authenticated --> Dash["Dashboard Layout"]
+
+    AuthCheck -- Yes --> Dash
+    Dash --> Topbar["Topbar (User Info & Theme Toggle)"]
+    Dash --> Sidebar["Sidebar Navigation"]
+
+    Sidebar --> Home["Dashboard Home & Course Cards"]
+    Home --> CourseProg["CourseProgress View"]
+    Sidebar --> Time["TimeTracker"]
+    Sidebar --> Schedule["StudySchedule"]
+    Sidebar --> Todo["TodoBoard"]
+    Sidebar --> Leave["LeaveTracker"]
+    Sidebar --> Contact["Contact Page"]
+```
+
+### Data & Persistence Flow
+
+```mermaid
+flowchart LR
+    User["User Action (Input / Click / Toggle)"] --> State["React Component State"]
+    State --> UI["Updated Dashboard UI & Charts"]
+    State --> Effect["useEffect Hook"]
+    Effect --> Storage["Browser localStorage"]
+    Storage -- "On Page Load / Refresh" --> State
+```
+
+---
+
+## 🚀 Preview
+
+| Dashboard | Time Tracker |
+| :---: | :---: |
+| ![Dashboard Screenshot](./src/assets/homepage.png) | ![Time Tracker Screenshot](./src/assets/timetracker.png) |
+
+| To-Do Board | Leave Tracker |
+| :---: | :---: |
+| ![To-Do Board Screenshot](./src/assets/todo.png) | ![Leave Tracker Screenshot](./src/assets/leavetracker.png) |
+
+---
+
+## 📂 Project Structure
+
 ```text
-desk-buddy/
-├── public/              # Static assets (favicon, index.html)
+deskBuddy/
+├── public/                     # Static assets (index.html, favicon, manifest)
 ├── src/
-│   ├── assets/          # Project screenshots & illustrations
+│   ├── assets/                 # Screenshots and illustrations
 │   │   ├── homepage.png
+│   │   ├── illustration.png
 │   │   ├── leavetracker.png
 │   │   ├── timetracker.png
 │   │   └── todo.png
-│   ├── components/      # Reusable UI components
-│   ├── pages/           # Main page views/layouts
-│   ├── App.js           # Main component logic
-│   ├── App.css          # App-wide styles
-│   ├── App.test.js      # Testing file
-│   ├── index.js         # Entry point
-│   └── index.css        # Global styles
-├── .gitignore           # Files to ignore in Git
-├── package.json         # Project dependencies & scripts
-└── README.md            # Project documentation
+│   ├── components/             # Reusable UI components
+│   │   ├── CourseCard.js
+│   │   ├── CourseProgress.js
+│   │   ├── ProgressCard.js
+│   │   ├── Sidebar.js
+│   │   ├── SubjectCard.js
+│   │   ├── TaskCard.js
+│   │   ├── TodoBoard.js
+│   │   └── Topbar.js
+│   ├── pages/                  # Page-level views and tests
+│   │   ├── Auth.js
+│   │   ├── Contact.js
+│   │   ├── CourseProgress.js
+│   │   ├── Dashboard.js
+│   │   ├── Dashboard.test.js
+│   │   ├── LeaveTracker.js
+│   │   ├── Login.js
+│   │   ├── Signup.js
+│   │   ├── StudySchedule.js
+│   │   ├── StudySchedule.test.js
+│   │   ├── TimeTracker.js
+│   │   └── TodoBoard.js
+│   ├── App.js                  # Root component (auth routing & theme state)
+│   ├── App.css                 # Application styles & responsive rules
+│   ├── App.test.js             # Root app tests
+│   ├── index.js                # React entry point
+│   └── index.css               # Global base styles
+├── .gitignore                  # Git ignored files
+├── package.json                # Dependencies and npm scripts
+└── README.md                   # Project documentation
 ```
 
-## 🛠️ Getting Started (Local Setup)
-Follow these steps to get a local copy up and running:
+---
 
-## 1️⃣ Clone the repository
-```bash
-git clone [https://github.com/your-username/desk-buddy.git](https://github.com/your-username/desk-buddy.git)
-cd desk-buddy
-```
-## 2️⃣ Install Dependencies
-```bash
-npm install
-```
+## 🛠️ Installation & Local Setup
 
-## 3️⃣ Start the Development Server
-```bash
-npm start
-```
+### Prerequisites
+- **Node.js** (v16 or higher recommended) and **npm**
 
-Your app will run at: http://localhost:3000
+### Steps
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/sabeenaviklar/deskBuddy.git
+   cd deskBuddy
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Start the development server**
+   ```bash
+   npm start
+   ```
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Available Scripts
+
+| Command | Description |
+| :--- | :--- |
+| `npm start` | Runs the app in development mode at `http://localhost:3000`. |
+| `npm test` | Launches the Jest test runner in interactive watch mode. |
+| `npm test -- --watchAll=false` | Runs all test suites once (useful for CI/pre-PR checks). |
+| `npm run build` | Builds the production-ready bundle into the `build/` folder. |
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! To contribute to **Desk Buddy**:
+
+1. **Fork** the repository on GitHub.
+2. **Clone** your fork locally and add the upstream remote:
+   ```bash
+   git clone https://github.com/<your-username>/deskBuddy.git
+   cd deskBuddy
+   git remote add upstream https://github.com/sabeenaviklar/deskBuddy.git
+   ```
+3. **Create a new branch** for your feature, fix, or documentation update:
+   ```bash
+   git checkout -b docs/your-branch-name
+   ```
+4. **Make your changes** and verify tests and build pass:
+   ```bash
+   npm test -- --watchAll=false
+   npm run build
+   ```
+5. **Commit your changes** with a clear, descriptive message:
+   ```bash
+   git add .
+   git commit -m "docs: describe your change"
+   ```
+6. **Push** to your fork and open a **Pull Request** against `sabeenaviklar/deskBuddy:main`, referencing the related issue (e.g., `Closes #<issue-number>`).
+
+---
 
 ## 👩‍🎓 Authors
-Created with ❤️ by Sabeena 
-a project built to bridge the gap between UI design and frontend logic, especially for engineering students.
+
+Created with ❤️ by **Sabeena** — built to bridge the gap between UI design and frontend logic, especially for engineering students.
