@@ -1,4 +1,4 @@
-// import { useState, useEffect } from "react";
+// import { useState, useEffect, useMemo } from "react";
 
 // const initialData = {
 //   todo: [],
@@ -96,7 +96,7 @@
 // export default TodoBoard;
 
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 const houses = ["Gryffindor", "Slytherin", "Ravenclaw", "Hufflepuff"];
 
@@ -107,15 +107,106 @@ const houseColors = {
   Hufflepuff: "#92400e",
 };
 
+const PRIORITY_RANK = {
+  High: 0,
+  Medium: 1,
+  Low: 2,
+};
+
+function getTodayDateString() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function getDeadlineInfo(dueDate, todayStr = getTodayDateString()) {
+  if (!dueDate) return null;
+  const [ty, tm, td] = todayStr.split("-").map(Number);
+  const [dy, dm, dd] = dueDate.split("-").map(Number);
+  if (!dy || !dm || !dd) return null;
+
+  const todayMs = Date.UTC(ty, tm - 1, td);
+  const dueMs = Date.UTC(dy, dm - 1, dd);
+  const diffDays = Math.round((dueMs - todayMs) / (1000 * 60 * 60 * 24));
+
+  if (diffDays < 0) {
+    return { urgency: "overdue", label: "Overdue", diffDays };
+  }
+  if (diffDays === 0) {
+    return { urgency: "today", label: "Due Today", diffDays };
+  }
+  if (diffDays <= 2) {
+    return {
+      urgency: "soon",
+      label: diffDays === 1 ? "Due Tomorrow" : `Due in ${diffDays} days`,
+      diffDays,
+    };
+  }
+  return { urgency: "upcoming", label: `Due ${dueDate}`, diffDays };
+}
+
+function loadInitialTasks() {
+  try {
+    const raw = JSON.parse(localStorage.getItem("hp_tasks"));
+    if (!Array.isArray(raw)) return [];
+    return raw.map((t) => ({
+      ...t,
+      priority: PRIORITY_RANK[t.priority] !== undefined ? t.priority : "Medium",
+      dueDate: typeof t.dueDate === "string" ? t.dueDate : "",
+    }));
+  } catch {
+    return [];
+  }
+}
+
 function TodoBoard() {
-  const [tasks, setTasks] = useState(
-    JSON.parse(localStorage.getItem("hp_tasks")) || []
-  );
+  const [tasks, setTasks] = useState(loadInitialTasks);
   const [text, setText] = useState("");
+  const [priority, setPriority] = useState("Medium");
+  const [dueDate, setDueDate] = useState("");
+  const [filterPriority, setFilterPriority] = useState("All");
+  const [sortBy, setSortBy] = useState("default");
+  const [reminderDismissed, setReminderDismissed] = useState(false);
 
   useEffect(() => {
     localStorage.setItem("hp_tasks", JSON.stringify(tasks));
   }, [tasks]);
+
+  const upcomingReminders = useMemo(
+    () =>
+      tasks
+        .filter((t) => t.status !== "done" && t.dueDate)
+        .map((t) => ({ task: t, info: getDeadlineInfo(t.dueDate) }))
+        .filter(
+          ({ info }) =>
+            info &&
+            (info.urgency === "overdue" ||
+              info.urgency === "today" ||
+              info.urgency === "soon")
+        )
+        .sort((a, b) => a.info.diffDays - b.info.diffDays),
+    [tasks]
+  );
+
+  useEffect(() => {
+    if (
+      upcomingReminders.length > 0 &&
+      typeof window !== "undefined" &&
+      "Notification" in window &&
+      window.Notification.permission === "granted"
+    ) {
+      const first = upcomingReminders[0];
+      try {
+        new window.Notification("DeskBuddy Task Reminder", {
+          body: `${first.task.text} (${first.info.label})`,
+        });
+      } catch {
+        // Ignore notification errors in restricted environments
+      }
+    }
+  }, [upcomingReminders]);
 
   const addTask = () => {
     if (!text.trim()) return;
@@ -127,12 +218,17 @@ function TodoBoard() {
       ...tasks,
       {
         id: Date.now(),
-        text,
+        text: text.trim(),
         status: "todo",
         house: randomHouse,
+        priority,
+        dueDate,
       },
     ]);
     setText("");
+    setPriority("Medium");
+    setDueDate("");
+    setReminderDismissed(false);
   };
 
   const moveTask = (id, status) => {
@@ -143,18 +239,71 @@ function TodoBoard() {
     setTasks(tasks.filter(t => t.id !== id));
   };
 
+  const getFilteredAndSortedTasks = (status) => {
+    const filtered = tasks.filter((t) => {
+      if (t.status !== status) return false;
+      if (filterPriority !== "All" && t.priority !== filterPriority) {
+        return false;
+      }
+      return true;
+    });
+
+    if (sortBy === "priority") {
+      return [...filtered].sort((a, b) => {
+        const diff = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
+        if (diff !== 0) return diff;
+        if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+        return a.dueDate ? -1 : b.dueDate ? 1 : 0;
+      });
+    }
+
+    if (sortBy === "dueDate") {
+      return [...filtered].sort((a, b) => {
+        if (a.dueDate && b.dueDate) {
+          const dateDiff = a.dueDate.localeCompare(b.dueDate);
+          if (dateDiff !== 0) return dateDiff;
+        } else if (a.dueDate || b.dueDate) {
+          return a.dueDate ? -1 : 1;
+        }
+        return PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
+      });
+    }
+
+    return filtered;
+  };
+
   const renderColumn = (title, status) => (
     <div className="hp-column">
       <h3>{title}</h3>
 
-      {tasks
-        .filter(t => t.status === status)
-        .map(task => (
+      {getFilteredAndSortedTasks(status).map((task) => {
+        const deadlineInfo =
+          task.status !== "done" ? getDeadlineInfo(task.dueDate) : null;
+        const isHighPriority = task.priority === "High";
+
+        return (
           <div
             key={task.id}
-            className="hp-card"
+            className={`hp-card${isHighPriority ? " hp-card--high" : ""}`}
             style={{ borderLeft: `6px solid ${houseColors[task.house]}` }}
           >
+            <div className="hp-card-header">
+              <span
+                className={`priority-badge priority-${task.priority.toLowerCase()}`}
+              >
+                {task.priority}
+              </span>
+              {task.dueDate && (
+                <span
+                  className={`deadline-badge${
+                    deadlineInfo ? ` deadline-${deadlineInfo.urgency}` : ""
+                  }`}
+                >
+                  {deadlineInfo ? deadlineInfo.label : `Due ${task.dueDate}`}
+                </span>
+              )}
+            </div>
+
             <p>{task.text}</p>
             <span className="house">{task.house}</span>
 
@@ -173,7 +322,8 @@ function TodoBoard() {
               </button>
             </div>
           </div>
-        ))}
+        );
+      })}
     </div>
   );
 
@@ -181,13 +331,88 @@ function TodoBoard() {
     <div className="hp-board">
       <h2>🪄 Wizard Tasks Board</h2>
 
+      {!reminderDismissed && upcomingReminders.length > 0 && (
+        <div
+          className="deadline-reminders"
+          role="region"
+          aria-label="Upcoming deadline reminders"
+        >
+          <div className="deadline-reminders-header">
+            <strong>
+              ⏰ Deadline Reminders ({upcomingReminders.length})
+            </strong>
+            <button
+              type="button"
+              className="reminder-dismiss"
+              onClick={() => setReminderDismissed(true)}
+            >
+              Dismiss
+            </button>
+          </div>
+          <ul className="deadline-reminders-list">
+            {upcomingReminders.map(({ task, info }) => (
+              <li key={task.id}>
+                <span>{task.text}</span> —{" "}
+                <span className={`reminder-tag reminder-${info.urgency}`}>
+                  {info.label} ({task.dueDate})
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="add-task">
         <input
           placeholder="Write your magical task..."
           value={text}
           onChange={e => setText(e.target.value)}
         />
+        <select
+          aria-label="Task Priority"
+          value={priority}
+          onChange={(e) => setPriority(e.target.value)}
+        >
+          <option value="High">High Priority</option>
+          <option value="Medium">Medium Priority</option>
+          <option value="Low">Low Priority</option>
+        </select>
+        <input
+          type="date"
+          aria-label="Due Date"
+          value={dueDate}
+          onChange={(e) => setDueDate(e.target.value)}
+        />
         <button onClick={addTask}>Cast Spell ✨</button>
+      </div>
+
+      <div className="todo-controls">
+        <label>
+          Filter:
+          <select
+            aria-label="Filter by Priority"
+            value={filterPriority}
+            onChange={(e) => setFilterPriority(e.target.value)}
+          >
+            <option value="All">All Priorities</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </label>
+
+        <label>
+          Sort by:
+          <select
+            aria-label="Sort Tasks"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+          >
+            <option value="default">Default Order</option>
+            <option value="priority">Priority (High to Low)</option>
+            <option value="dueDate">Due Date (Earliest First)</option>
+          </select>
+        </label>
       </div>
 
       <div className="hp-grid">
