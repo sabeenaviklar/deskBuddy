@@ -12,10 +12,17 @@ const Contact = () => {
   const [submitted, setSubmitted] = useState(false);
 
   const handleChange = (e) => {
+    const { name, value } = e.target;
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [name]: value
     });
+    if (errors[name]) {
+      setErrors({
+        ...errors,
+        [name]: ""
+      });
+    }
   };
 
   const validate = () => {
@@ -45,6 +52,7 @@ const Contact = () => {
 
     if (Object.keys(validationErrors).length === 0) {
       console.log("Form Submitted:", formData);
+      setErrors({});
       setSubmitted(true);
 
       setFormData({
@@ -66,36 +74,61 @@ const Contact = () => {
       <form onSubmit={handleSubmit} className="contact-form">
         
         <div className="form-group">
-          <label>Name</label>
+          <label htmlFor="contact-name">Name</label>
           <input
+            id="contact-name"
             type="text"
             name="name"
+            autoComplete="name"
             value={formData.name}
             onChange={handleChange}
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? "contact-name-error" : undefined}
           />
-          {errors.name && <span className="error">{errors.name}</span>}
+          {errors.name && (
+            <span id="contact-name-error" className="error" role="alert">
+              {errors.name}
+            </span>
+          )}
         </div>
 
         <div className="form-group">
-          <label>Email</label>
+          <label htmlFor="contact-email">Email</label>
           <input
+            id="contact-email"
             type="text"
             name="email"
+            autoComplete="email"
             value={formData.email}
             onChange={handleChange}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "contact-email-error" : undefined}
           />
-          {errors.email && <span className="error">{errors.email}</span>}
+          {errors.email && (
+            <span id="contact-email-error" className="error" role="alert">
+              {errors.email}
+            </span>
+          )}
         </div>
 
         <div className="form-group">
-          <label>Message</label>
+          <label htmlFor="contact-message">Message</label>
           <textarea
+            id="contact-message"
             name="message"
             rows="5"
             value={formData.message}
             onChange={handleChange}
+            aria-invalid={Boolean(errors.message)}
+            aria-describedby={
+              errors.message ? "contact-message-error" : undefined
+            }
           />
-          {errors.message && <span className="error">{errors.message}</span>}
+          {errors.message && (
+            <span id="contact-message-error" className="error" role="alert">
+              {errors.message}
+            </span>
+          )}
         </div>
 
         <button type="submit">Send Message</button>
