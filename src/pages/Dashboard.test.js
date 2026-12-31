@@ -20,4 +20,13 @@ describe("Dashboard Navigation", () => {
 
     expect(screen.getByText(/📅 Study Schedule/i)).toBeInTheDocument();
   });
+
+  test("can navigate to To Do task board", () => {
+    render(<Dashboard setUser={() => {}} darkMode={false} setDarkMode={() => {}} />);
+
+    const todoBtn = screen.getByRole("button", { name: /^To Do$/i });
+    fireEvent.click(todoBtn);
+
+    expect(screen.getByText(/Wizard Tasks Board/i)).toBeInTheDocument();
+  });
 });
