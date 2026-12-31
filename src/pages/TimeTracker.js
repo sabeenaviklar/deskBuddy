@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 
 function TimeTracker() {
   /* ================= USER ================= */
@@ -22,16 +22,56 @@ function TimeTracker() {
   const timerRef = useRef(null);
   const startTimeRef = useRef(null);
 
-  /* ================= LOAD SAVED TIMER ================= */
+  /* ================= TIMER ================= */
+
+  const startTracking = useCallback((existingStart = null) => {
+    if (timerRef.current) return;
+
+    const hasValidExistingStart =
+      typeof existingStart === "number" &&
+      Number.isFinite(existingStart) &&
+      existingStart > 0;
+
+    const startTimestamp = hasValidExistingStart ? existingStart : Date.now();
+    startTimeRef.current = startTimestamp;
+
+    if (!hasValidExistingStart) {
+      localStorage.setItem("runningStart", String(startTimestamp));
+    }
+
+    setIsRunning(true);
+    setSeconds(Math.max(0, Math.floor((Date.now() - startTimestamp) / 1000)));
+
+    timerRef.current = setInterval(() => {
+      if (startTimeRef.current === null) return;
+      setSeconds(
+        Math.max(0, Math.floor((Date.now() - startTimeRef.current) / 1000))
+      );
+    }, 1000);
+  }, []);
+
+  const start = () => startTracking();
+
+  /* ================= LOAD SAVED TIMER & CLEANUP ================= */
   useEffect(() => {
     const savedStart = localStorage.getItem("runningStart");
 
-    if (savedStart) {
-      const diff = Math.floor((Date.now() - Number(savedStart)) / 1000);
-      setSeconds(diff);
-      start(); // auto resume
+    if (savedStart !== null) {
+      const parsedStart = Number(savedStart);
+      if (Number.isFinite(parsedStart) && parsedStart > 0) {
+        startTracking(parsedStart);
+      } else {
+        localStorage.removeItem("runningStart");
+      }
     }
-  }, []);
+
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [startTracking]);
 
   /* ================= SAVE SESSIONS ================= */
   useEffect(() => {
@@ -50,32 +90,27 @@ function TimeTracker() {
     )} : ${String(s).padStart(2, "0")}`;
   };
 
-  /* ================= TIMER ================= */
-
-  const start = () => {
-    if (timerRef.current) return;
-
-    setIsRunning(true);
-    startTimeRef.current = Date.now();
-    localStorage.setItem("runningStart", startTimeRef.current);
-
-    timerRef.current = setInterval(() => {
-      setSeconds((prev) => prev + 1);
-    }, 1000);
-  };
-
   const stop = () => {
-    clearInterval(timerRef.current);
-    timerRef.current = null;
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
     setIsRunning(false);
 
+    const savedStart = startTimeRef.current;
+    startTimeRef.current = null;
     localStorage.removeItem("runningStart");
 
-    const end = new Date();
-    const startTime = new Date(startTimeRef.current);
+    if (typeof savedStart !== "number" || !Number.isFinite(savedStart)) {
+      return;
+    }
 
-    const duration = Math.floor(
-      (end.getTime() - startTime.getTime()) / 1000
+    const end = new Date();
+    const startTime = new Date(savedStart);
+
+    const duration = Math.max(
+      0,
+      Math.floor((end.getTime() - startTime.getTime()) / 1000)
     );
 
     if (duration > 0) {
@@ -97,8 +132,11 @@ function TimeTracker() {
   };
 
   const reset = () => {
-    clearInterval(timerRef.current);
-    timerRef.current = null;
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    startTimeRef.current = null;
     setSeconds(0);
     setIsRunning(false);
     localStorage.removeItem("runningStart");
