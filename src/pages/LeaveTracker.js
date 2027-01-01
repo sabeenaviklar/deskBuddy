@@ -196,18 +196,55 @@ function LeaveTracker() {
 
   const [selectedDate, setSelectedDate] = useState(null);
   const [reason, setReason] = useState("");
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   useEffect(() => {
     localStorage.setItem("leaveData", JSON.stringify(leaves));
     localStorage.setItem("workingDays", workingDays);
   }, [leaves, workingDays]);
 
-  const addLeave = () => {
-    if (!reason) return alert("Please enter reason");
+  /* Open the modal for a date — prefill reason if a leave already exists */
+  const openDate = (date) => {
+    const existing = leaves.find((l) => l.date === date);
+    setSelectedDate(date);
+    setReason(existing ? existing.reason : "");
+    setConfirmingDelete(false);
+  };
 
-    setLeaves([...leaves, { date: selectedDate, reason }]);
+  const existingLeave = selectedDate
+    ? leaves.find((l) => l.date === selectedDate)
+    : null;
+  const existingIndex = selectedDate
+    ? leaves.findIndex((l) => l.date === selectedDate)
+    : -1;
+
+  const saveLeave = () => {
+    const trimmed = reason.trim();
+    if (!trimmed) return alert("Please enter reason");
+
+    if (existingIndex >= 0) {
+      /* UPDATE existing record only */
+      setLeaves(
+        leaves.map((l, i) =>
+          i === existingIndex ? { ...l, reason: trimmed } : l
+        )
+      );
+    } else {
+      /* ADD new record */
+      setLeaves([...leaves, { date: selectedDate, reason: trimmed }]);
+    }
+
     setSelectedDate(null);
     setReason("");
+    setConfirmingDelete(false);
+  };
+
+  const deleteLeave = () => {
+    if (existingIndex < 0) return;
+    setLeaves(leaves.filter((_, i) => i !== existingIndex));
+    setSelectedDate(null);
+    setReason("");
+    setConfirmingDelete(false);
   };
 
   const leaveCount = leaves.length;
@@ -242,14 +279,31 @@ function LeaveTracker() {
         setMonth={setMonth}
         setYear={setYear}
         leaves={leaves}
-        onSelectDate={setSelectedDate}
+        onSelectDate={openDate}
       />
+
+      {/* LEAVE RECORDS LIST */}
+      {leaves.length > 0 && (
+        <div className="leave-list">
+          <h4>Saved Leaves</h4>
+          {leaves.map((l, i) => (
+            <div
+              key={i}
+              className="leave-list-item"
+              onClick={() => openDate(l.date)}
+            >
+              <span className="leave-list-date">{l.date}</span>
+              <span className="leave-list-reason">{l.reason}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* MODAL */}
       {selectedDate && (
         <div className="leave-modal">
           <div className="leave-dialog">
-            <h4>Add Leave</h4>
+            <h4>{existingLeave ? "Edit Leave" : "Add Leave"}</h4>
             <p>{selectedDate}</p>
 
             <input
@@ -259,7 +313,20 @@ function LeaveTracker() {
             />
 
             <div className="modal-actions">
-              <button onClick={addLeave}>Save</button>
+              <button onClick={saveLeave}>Save</button>
+              {existingLeave && !confirmingDelete && (
+                <button
+                  className="btn-danger"
+                  onClick={() => setConfirmingDelete(true)}
+                >
+                  Delete
+                </button>
+              )}
+              {existingLeave && confirmingDelete && (
+                <button className="btn-danger confirm" onClick={deleteLeave}>
+                  Confirm Delete?
+                </button>
+              )}
               <button onClick={() => setSelectedDate(null)}>Cancel</button>
             </div>
           </div>
