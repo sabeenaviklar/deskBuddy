@@ -630,6 +630,67 @@ textarea::placeholder {
   background: #296374;
 }
 
+/* DELETE BUTTON */
+.modal-actions button.btn-danger {
+  background: #ef4444;
+  color: white;
+}
+
+.modal-actions button.btn-danger:hover {
+  background: #b91c1c;
+}
+
+.modal-actions button.btn-danger.confirm {
+  background: #b91c1c;
+  animation: leaveConfirmPulse 1s infinite;
+}
+
+@keyframes leaveConfirmPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+
+/* SAVED LEAVES LIST */
+.leave-list {
+  margin-top: 20px;
+}
+
+.leave-list h4 {
+  margin: 0 0 10px;
+}
+
+.leave-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(41, 99, 116, 0.08);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.leave-list-item:hover {
+  background: rgba(41, 99, 116, 0.18);
+}
+
+.leave-list-date {
+  font-weight: 600;
+  white-space: nowrap;
+  color: #296374;
+}
+
+.leave-list-reason {
+  font-size: 14px;
+  color: inherit;
+}
+
 
 
 /* //old  */
@@ -1009,6 +1070,23 @@ body.dark .day {
 
 body.dark .day:hover {
   background: #374151 !important;
+}
+
+body.dark .leave-dialog {
+  background: var(--bg-card) !important;
+  color: var(--text-main);
+}
+
+body.dark .leave-list-item {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+body.dark .leave-list-item:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+body.dark .leave-list-date {
+  color: #7fc4d6;
 }
 
 /* 

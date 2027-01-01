@@ -72,6 +72,16 @@ describe("StudySchedule Component", () => {
     expect(isSlotActiveNow("Tuesday", "09:30", "10:30", monday10AM)).toBe(false);
   });
 
+  test("isSlotActiveNow handles back-to-back sessions correctly", () => {
+    // 2026-11-09 is a Monday
+    const monday10AM = new Date("2026-11-09T10:00:00");
+    // Session 1: 09:00 - 10:00
+    // Session 2: 10:00 - 11:00
+    // At 10:00, only Session 2 should be active.
+    expect(isSlotActiveNow("Monday", "09:00", "10:00", monday10AM)).toBe(false);
+    expect(isSlotActiveNow("Monday", "10:00", "11:00", monday10AM)).toBe(true);
+  });
+
   test("recovers gracefully when localStorage contains invalid non-array JSON", () => {
     localStorage.setItem("deskbuddy_study_schedule", JSON.stringify({}));
     render(<StudySchedule />);
