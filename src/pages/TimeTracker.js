@@ -1,5 +1,15 @@
 import { useState, useRef, useEffect } from "react";
 
+const localDateKey = (value) => {
+  const date = new Date(value);
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+};
+
+// Sessions saved before the date was stored only carry the time they were saved at in their id.
+const sessionDate = (session) => session.date || localDateKey(session.id);
+
 function TimeTracker() {
   /* ================= USER ================= */
   const storedUser = JSON.parse(localStorage.getItem("user"));
@@ -81,6 +91,7 @@ function TimeTracker() {
     if (duration > 0) {
       const newSession = {
         id: Date.now(),
+        date: localDateKey(end),
         duration,
         start: startTime.toLocaleTimeString([], {
           hour: "2-digit",
@@ -106,7 +117,10 @@ function TimeTracker() {
 
   /* ================= DAILY TOTAL ================= */
 
-  const totalToday = sessions.reduce((acc, s) => acc + s.duration, 0);
+  const today = localDateKey(Date.now());
+  const totalToday = sessions
+    .filter((session) => sessionDate(session) === today)
+    .reduce((acc, session) => acc + session.duration, 0);
 
   /* ================= CLOCK ANGLES ================= */
   const secondAngle = (seconds % 60) * 6;
