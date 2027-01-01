@@ -33,15 +33,18 @@ function CourseProgress({ course, goBack }) {
       (t) => t.progress === 100
     ).length;
 
+    // A course cannot have more completed lessons than it has lessons.
+    const completedLessons = Math.min(completed, TOTAL_LESSONS);
+
     const percent =
       TOTAL_LESSONS === 0
         ? 0
-        : Math.round((completed / TOTAL_LESSONS) * 100);
+        : Math.min(100, Math.round((completedLessons / TOTAL_LESSONS) * 100));
 
     localStorage.setItem(
       `${storageKey}_summary`,
       JSON.stringify({
-        completedLessons: completed,
+        completedLessons,
         totalLessons: TOTAL_LESSONS,
         progress: percent
       })
