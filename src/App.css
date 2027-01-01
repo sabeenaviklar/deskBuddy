@@ -659,7 +659,7 @@ textarea::placeholder {
   background: #629FAD;
 }
 
-.calendar {
+.calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 8px;
@@ -1463,7 +1463,7 @@ body.dark .day:hover {
     min-width: 0;
   }
 
-  .calendar {
+  .calendar-grid {
     width: 100%;
     min-width: 0;
   }
