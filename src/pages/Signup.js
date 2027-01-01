@@ -3,11 +3,11 @@ import signImg from "./login.png";
 
 function Signup({ setPage, darkMode, setDarkMode }) {
     const handleSignup = () => {
-      const name = document.getElementById("name").value;
-      const username = document.getElementById("username").value;
+      const name = document.getElementById("name").value.trim();
+      const username = document.getElementById("username").value.trim();
       const password = document.getElementById("password").value;
   
-      if (!name || !username || !password) {
+      if (!name || !username || !password.trim()) {
         alert("Please fill all fields");
         return;
       }
