@@ -134,7 +134,7 @@ export const isSlotActiveNow = (day, startTime, endTime, now = new Date()) => {
   const startMinutes = startH * 60 + startM;
   const endMinutes = endH * 60 + endM;
 
-  return currentMinutes >= startMinutes && currentMinutes <= endMinutes;
+  return currentMinutes >= startMinutes && currentMinutes < endMinutes;
 };
 
 /**
