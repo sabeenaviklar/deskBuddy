@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { toDateKey } from "../utils/analytics";
 
 function TimeTracker() {
   /* ================= USER ================= */
@@ -23,14 +24,31 @@ function TimeTracker() {
   const startTimeRef = useRef(null);
 
   /* ================= LOAD SAVED TIMER ================= */
+  const startInterval = () => {
+    if (timerRef.current) return;
+    setIsRunning(true);
+    timerRef.current = setInterval(() => {
+      setSeconds((prev) => prev + 1);
+    }, 1000);
+  };
+
   useEffect(() => {
     const savedStart = localStorage.getItem("runningStart");
 
     if (savedStart) {
-      const diff = Math.floor((Date.now() - Number(savedStart)) / 1000);
+      const startMs = Number(savedStart);
+      startTimeRef.current = startMs;
+      const diff = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
       setSeconds(diff);
-      start(); // auto resume
+      startInterval();
     }
+
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    };
   }, []);
 
   /* ================= SAVE SESSIONS ================= */
@@ -55,13 +73,9 @@ function TimeTracker() {
   const start = () => {
     if (timerRef.current) return;
 
-    setIsRunning(true);
     startTimeRef.current = Date.now();
     localStorage.setItem("runningStart", startTimeRef.current);
-
-    timerRef.current = setInterval(() => {
-      setSeconds((prev) => prev + 1);
-    }, 1000);
+    startInterval();
   };
 
   const stop = () => {
@@ -72,7 +86,7 @@ function TimeTracker() {
     localStorage.removeItem("runningStart");
 
     const end = new Date();
-    const startTime = new Date(startTimeRef.current);
+    const startTime = new Date(startTimeRef.current || Date.now());
 
     const duration = Math.floor(
       (end.getTime() - startTime.getTime()) / 1000
@@ -81,6 +95,7 @@ function TimeTracker() {
     if (duration > 0) {
       const newSession = {
         id: Date.now(),
+        date: toDateKey(end),
         duration,
         start: startTime.toLocaleTimeString([], {
           hour: "2-digit",
